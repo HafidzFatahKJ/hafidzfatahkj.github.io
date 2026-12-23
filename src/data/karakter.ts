@@ -37,3 +37,32 @@ export const peta = [
   'wggggggggggggggggggggggggggggggggggg',
   'wggggggggggggggggggggggggggggggggggg',
 ];
+
+// Pose saat kucing turun: lengan kanan terangkat. Dimulai dari baris 15.
+export const melambai = [
+  '...........................wwwwwwm..',
+  '...........................wdddddm..',
+  '...........................wgggggm..',
+  '...........................wgggggm..',
+  '...........................wgggggm..',
+  '...........................wgggggm..',
+  '...........................wgggggm..',
+  '.....wwwgggggggggggwwm.....wgggggm..',
+  '...wwgggdgggggggggdgggm....wgggggm..',
+  '..wggggggdggwgwggdgggggmm..wgggggm..',
+  '.wgggggggggdwgwdgggggggggmmggggggm..',
+  '.wggggggggggwgwggggggggggggdgggggm..',
+  'wgggggdgggggwgwgggggggggggdgggggm...',
+  'wgggggdgggggggggggggggggggmmmmmm....',
+  'wgggggdgggggggggggggggggggm.........',
+  'wgggggdgggggggggggggggggggm.........',
+];
+
+// Telapak tangan, dimulai dari kolom 27 baris 10.
+export const tangan = [
+  '.w.w.w.',
+  '.w.w.w.',
+  '.wwwww.',
+  'wwwwww.',
+  '.wwwww.',
+];
