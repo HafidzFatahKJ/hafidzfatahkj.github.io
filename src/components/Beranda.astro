@@ -5,7 +5,6 @@ import Dasar from '../layouts/Dasar.astro';
 import Kepala from './Kepala.astro';
 import Karakter from './Karakter.astro';
 import Galeri from './Galeri.astro';
-import Pemandu from './Pemandu.astro';
 import { akun, isi, type Bahasa } from '../data/isi';
 import aksaralens from '../assets/aksaralens.png';
 import aksaralensHasil from '../assets/aksaralens-hasil.png';
@@ -109,7 +108,6 @@ const namaProject = Object.fromEntries([...t.utama, ...t.ringkas].map((p) => [p.
     </section>
   </main>
   <footer><p>{t.kaki}</p></footer>
-  <Pemandu label={t.kucing.keAtas} />
 </Dasar>
 
 <style>
@@ -169,7 +167,7 @@ const namaProject = Object.fromEntries([...t.utama, ...t.ringkas].map((p) => [p.
   .kontak h2 { margin: 0; }
   .kontak p { margin: 0 0 1.5rem; }
   footer { border-top: 2px solid var(--garis); }
-  footer p { max-width: var(--lebar); margin: auto; padding: 1.5rem var(--tepi) 4.5rem; color: var(--halus); font-size: .95rem; }
+  footer p { max-width: var(--lebar); margin: auto; padding: 1.5rem var(--tepi) 2rem; color: var(--halus); font-size: .95rem; }
 
   /* Satu momen pembuka: nama tersusun, lalu karakter naik dan kucing melompat ke pundaknya. */
   @media (prefers-reduced-motion: no-preference) {

@@ -1,5 +1,5 @@
 ---
-import { melambai, peta, tangan } from '../data/karakter';
+import { peta } from '../data/karakter';
 
 interface Props { labelKucing: string; balasan: readonly string[] }
 const { labelKucing, balasan } = Astro.props;
@@ -18,11 +18,7 @@ const jalur = (sel: Sel[]) => {
   return d;
 };
 
-const kosong = (): Record<string, Sel[]> => ({ k: [], d: [], g: [], m: [], w: [] });
-const sosok = kosong(), duduk = kosong(), lambai = kosong();
-const telapak: Sel[] = [];
-melambai.forEach((baris, y) => [...baris].forEach((kode, x) => { if (kode !== '.') lambai[kode].push([x, y + 15]); }));
-tangan.forEach((baris, y) => [...baris].forEach((kode, x) => { if (kode !== '.') telapak.push([x + 27, y + 10]); }));
+const sosok: Record<string, Sel[]> = { k: [], d: [], g: [], m: [], w: [] };
 const badan: Sel[] = [], ekor: Sel[] = [], hidung: Sel[] = [];
 peta.forEach((baris, y) =>
   [...baris].forEach((kode, x) => {
@@ -37,7 +33,7 @@ peta.forEach((baris, y) =>
     // Lipatan lengan dan tepi kanan membuat bentuk lengannya jelas.
     const lipatan = y >= 27 && (x === 6 || x === 29);
     const tepi = y >= 26 && x === 35;
-    (y >= 22 ? duduk : sosok)[mata ? 'k' : lipatan ? 'd' : tepi ? 'm' : kode].push([x, y]);
+    sosok[mata ? 'k' : lipatan ? 'd' : tepi ? 'm' : kode].push([x, y]);
   }),
 );
 ---
@@ -45,11 +41,6 @@ peta.forEach((baris, y) =>
 <div class="karakter" data-karakter>
   <svg viewBox="0 5 36 26" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
     {Object.entries(sosok).map(([kode, sel]) => <path class={`p-${kode}`} d={jalur(sel)} />)}
-    <g class="duduk">{Object.entries(duduk).map(([kode, sel]) => <path class={`p-${kode}`} d={jalur(sel)} />)}</g>
-    <g class="lambai">
-      {Object.entries(lambai).map(([kode, sel]) => <path class={`p-${kode}`} d={jalur(sel)} />)}
-      <path class="p-kucing telapak" d={jalur(telapak)} />
-    </g>
     <g class="mata" data-mata>
       <path class="p-mata" d="M10 15h2v2h-2zM15 15h2v2h-2z" />
     </g>
@@ -68,9 +59,6 @@ peta.forEach((baris, y) =>
 
 <style>
   .karakter { position: relative; line-height: 0; clip-path: inset(-200px -60px 0); }
-  .lambai { visibility: hidden; }
-  .karakter.sendiri .lambai { visibility: visible; }
-  .karakter.sendiri .duduk, .karakter.sendiri .kucing, .karakter.sendiri .elus, .karakter.sendiri .balon { visibility: hidden; }
   svg { width: 100%; height: auto; overflow: visible; }
   .p-k { fill: var(--px-wajah); } .p-d { fill: var(--px-bingkai); } .p-g { fill: var(--px-hoodie); }
   .p-m { fill: var(--px-teduh); } .p-w { fill: var(--px-tepi); } .p-a { fill: var(--aksen); }
@@ -90,12 +78,9 @@ peta.forEach((baris, y) =>
     :global(html:not([data-kembali])) svg { animation: bangun .7s steps(9) both; }
     :global(html:not([data-kembali])) .kucing { animation: naik .35s .75s steps(4) both; }
     .ekor { animation: ekor 3.2s steps(1) infinite; }
-    .karakter.sendiri .telapak { animation: lambai .5s steps(1) 6; }
-    :global(html) .karakter.pulang .kucing { animation: naik .35s steps(4); }
     :global(html) .karakter.senang .kucing { animation: lompat .45s steps(1); }
     .karakter.senang .hati { animation: hati 1.2s steps(1); }
   }
-  @keyframes lambai { 0%, 100% { transform: none; } 25% { transform: translateX(-1px); } 50% { transform: none; } 75% { transform: translateX(1px); } }
   @keyframes bangun { from { transform: translateY(100%); } }
   @keyframes naik { from { transform: translate(9px, -16px); opacity: 0; } 25% { opacity: 1; } }
   @keyframes kedip { 0%, 100% { transform: none; } 96% { transform: scaleY(.25); } 98.5% { transform: none; } }

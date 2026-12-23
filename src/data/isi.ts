@@ -21,7 +21,7 @@ export const isi = {
       lihat: 'Lihat project',
       hubungi: 'Hubungi saya',
     },
-    kucing: { label: 'Elus kucing', balasan: ['Meong.', 'Purr...', 'Lagi.', 'Sudah, ngoding lagi.'], keAtas: 'Kembali ke atas' },
+    kucing: { label: 'Elus kucing', balasan: ['Meong.', 'Purr...', 'Lagi.', 'Sudah, ngoding lagi.'] },
     project: {
       judul: 'Project',
       kode: 'Lihat kode',
@@ -125,7 +125,7 @@ export const isi = {
       lihat: 'See projects',
       hubungi: 'Contact me',
     },
-    kucing: { label: 'Pet the cat', balasan: ['Meow.', 'Purr...', 'Again.', 'Okay, back to coding.'], keAtas: 'Back to top' },
+    kucing: { label: 'Pet the cat', balasan: ['Meow.', 'Purr...', 'Again.', 'Okay, back to coding.'] },
     project: {
       judul: 'Projects',
       kode: 'View code',
