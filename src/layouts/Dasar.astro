@@ -58,6 +58,8 @@ const data = {
     <link rel="icon" href="/ikon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/karakter.png" />
     <link rel="preload" href={hurufJudul} as="font" type="font/woff2" crossorigin />
+    <link rel="prefetch" href="/pudar-lebar.svg" as="image" />
+    <link rel="prefetch" href="/pudar-tegak.svg" as="image" />
     <link rel="preload" href={hurufIsi} as="font" type="font/woff2" crossorigin />
     {hilang ? <meta name="robots" content="noindex" /> : (
       <Fragment>
@@ -81,7 +83,8 @@ const data = {
       </Fragment>
     )}
     <script is:inline>
-      try { const t = localStorage.getItem('tema'); if (t === 'gelap' || t === 'terang') document.documentElement.dataset.tema = t; } catch {}
+      try { const t = localStorage.getItem('tema'); if (t === 'gelap' || t === 'terang') document.documentElement.dataset.tema = t; if (sessionStorage.getItem('masuk')) document.documentElement.dataset.kembali = ''; sessionStorage.setItem('masuk', '1'); } catch {}
+      document.documentElement.dataset.js = '';
     </script>
   </head>
   <body>

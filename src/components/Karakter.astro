@@ -55,7 +55,8 @@ peta.forEach((baris, y) =>
 </div>
 
 <style>
-  .karakter { position: relative; line-height: 0; }
+  .karakter { position: relative; line-height: 0; clip-path: inset(-200px -60px 0); }
+  .karakter.sendiri .kucing, .karakter.sendiri .elus, .karakter.sendiri .balon { visibility: hidden; }
   svg { width: 100%; height: auto; overflow: visible; }
   .p-k { fill: var(--px-wajah); } .p-d { fill: var(--px-bingkai); } .p-g { fill: var(--px-hoodie); }
   .p-m { fill: var(--px-teduh); } .p-w { fill: var(--px-tepi); } .p-a { fill: var(--aksen); }
@@ -72,10 +73,14 @@ peta.forEach((baris, y) =>
 
   @media (prefers-reduced-motion: no-preference) {
     .mata .p-mata { animation: kedip 5.5s steps(1) infinite; transform-box: fill-box; transform-origin: center; }
+    :global(html:not([data-kembali])) svg { animation: bangun .7s steps(9) both; }
+    :global(html:not([data-kembali])) .kucing { animation: naik .35s .75s steps(4) both; }
     .ekor { animation: ekor 3.2s steps(1) infinite; }
-    .karakter.senang .kucing { animation: lompat .45s steps(1); }
+    :global(html) .karakter.senang .kucing { animation: lompat .45s steps(1); }
     .karakter.senang .hati { animation: hati 1.2s steps(1); }
   }
+  @keyframes bangun { from { transform: translateY(100%); } }
+  @keyframes naik { from { transform: translate(9px, -16px); opacity: 0; } 25% { opacity: 1; } }
   @keyframes kedip { 0%, 100% { transform: none; } 96% { transform: scaleY(.25); } 98.5% { transform: none; } }
   @keyframes ekor { 0%, 100% { transform: none; } 55% { transform: translateX(1px); } 70% { transform: none; } 80% { transform: translateX(1px); } 92% { transform: none; } }
   @keyframes lompat { 0% { transform: translateY(-1px); } 25% { transform: translateY(-2px); } 65% { transform: translateY(-1px); } 90% { transform: none; } }

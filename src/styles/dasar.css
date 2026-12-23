@@ -59,3 +59,18 @@ a { color: inherit; }
 .lompat:focus { top: .6rem; }
 
 @media print { .kepala, .karakter, .lompat { display: none !important; } }
+
+/* Transisi khas: gambar baru muncul kotak demi kotak. Dipakai untuk ganti mode, ganti bahasa, dan galeri. */
+:root { --pudar: url('/pudar-lebar.svg'); }
+@media (orientation: portrait) { :root { --pudar-layar: url('/pudar-tegak.svg'); } }
+@keyframes pudar { from { mask-position: 0 0; } to { mask-position: 100% 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    mask: var(--pudar-layar, var(--pudar)) 0 0 / 1200% 100% no-repeat;
+    animation: pudar .55s steps(11) both;
+  }
+}

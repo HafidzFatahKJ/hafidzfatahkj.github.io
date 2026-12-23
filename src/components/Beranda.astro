@@ -4,12 +4,20 @@ import { Image } from 'astro:assets';
 import Dasar from '../layouts/Dasar.astro';
 import Kepala from './Kepala.astro';
 import Karakter from './Karakter.astro';
+import Galeri from './Galeri.astro';
+import Pemandu from './Pemandu.astro';
 import { akun, isi, type Bahasa } from '../data/isi';
 import aksaralens from '../assets/aksaralens.png';
+import aksaralensHasil from '../assets/aksaralens-hasil.png';
+import aksaralensGaleri from '../assets/aksaralens-galeri.png';
+import tablet from '../assets/istiqomah-tablet.png';
 import tugas from '../assets/istiqomah-tugas.png';
 import pekan from '../assets/istiqomah-pekan.png';
 import perkenalan from '../assets/istiqomah-perkenalan.png';
 import jam from '../assets/jam-digital.png';
+import jamWaktu from '../assets/jam-digital-waktu.png';
+import jamTampilan from '../assets/jam-digital-tampilan.png';
+import jamPerangkat from '../assets/jam-digital-perangkat.png';
 import hariku from '../assets/hariku.png';
 import rihlah from '../assets/rihlah-quest.png';
 import data from '../assets/data-penjualan.png';
@@ -17,10 +25,13 @@ import data from '../assets/data-penjualan.png';
 interface Props { bahasa: Bahasa }
 const { bahasa } = Astro.props;
 const t = isi[bahasa];
-const gambar: Record<string, ImageMetadata[]> = {
-  aksaralens: [aksaralens], istiqomah: [pekan, tugas, perkenalan], 'jam-digital': [jam],
-  hariku: [hariku], 'rihlah-quest': [rihlah], 'data-penjualan': [data],
+const galeri: Record<string, ImageMetadata[][]> = {
+  aksaralens: [[aksaralens], [aksaralensHasil], [aksaralensGaleri]],
+  istiqomah: [[pekan, tugas, perkenalan], [tablet]],
+  'jam-digital': [[jam], [jamWaktu], [jamTampilan], [jamPerangkat]],
 };
+const sampul: Record<string, ImageMetadata> = { hariku, 'rihlah-quest': rihlah, 'data-penjualan': data };
+const namaProject = Object.fromEntries([...t.utama, ...t.ringkas].map((p) => [p.id, p.nama]));
 ---
 
 <Dasar bahasa={bahasa}>
@@ -42,14 +53,8 @@ const gambar: Record<string, ImageMetadata[]> = {
     <section id="project" class="bagian">
       <h2>{t.project.judul}</h2>
       {t.utama.map((p) => (
-        <article class:list={['utama', p.id]}>
-          <div class="gambar">
-            {gambar[p.id].map((g, i) => (
-              <Image src={g} alt={p.alt[i] ?? ''}
-                widths={p.id === 'istiqomah' ? [202, 404] : [480, 760, Math.min(1200, g.width)]}
-                sizes={p.id === 'istiqomah' ? '(max-width: 860px) 30vw, 215px' : '(max-width: 860px) 92vw, 680px'} />
-            ))}
-          </div>
+        <article class="utama" id={p.id}>
+          <Galeri tampilan={p.tampilan} gambar={galeri[p.id]} label={t.project.pilih.replace('{nama}', p.nama)} />
           <div class="cerita">
             <h3>{p.nama}</h3>
             <p>{p.ringkas}</p>
@@ -65,13 +70,11 @@ const gambar: Record<string, ImageMetadata[]> = {
       <h3 class="lainnya">{t.project.lainnya}</h3>
       <ul class="ringkas">
         {t.ringkas.map((p) => (
-          <li>
-            <Image src={gambar[p.id][0]} alt="" widths={[240, 480]} sizes="(max-width: 620px) 104px, 200px" />
-            <div>
-              <h4><a href={p.url}>{p.nama}</a></h4>
-              <p>{p.teks}</p>
-              <p class="halus">{p.teknologi}</p>
-            </div>
+          <li id={p.id}>
+            <Image src={sampul[p.id]} alt="" widths={[360, 720]} sizes="(max-width: 700px) 92vw, 360px" />
+            <h4><a href={p.url}>{p.nama}</a></h4>
+            <p>{p.teks}</p>
+            <p class="halus">{p.teknologi}</p>
           </li>
         ))}
       </ul>
@@ -85,7 +88,10 @@ const gambar: Record<string, ImageMetadata[]> = {
           <div>
             <dt>{bidang}</dt>
             <dd>{alat}</dd>
-            <dd class="halus">{t.keahlian.dipakai} {dipakai}</dd>
+            <dd class="dipakai">
+              <span class="halus">{t.keahlian.dipakai}</span>
+              {dipakai.map((id) => <a href={`#${id}`}>{namaProject[id]}</a>)}
+            </dd>
           </div>
         ))}
       </dl>
@@ -93,14 +99,17 @@ const gambar: Record<string, ImageMetadata[]> = {
 
     <section id="kontak" class="bagian kontak">
       <h2>{t.kontak.judul}</h2>
-      <p>{t.kontak.teks}</p>
-      <div class="aksi">
-        <a class="tombol" href={akun.instagram}>{t.kontak.instagram}</a>
-        <a class="tombol garis" href={akun.github}>{t.kontak.github}</a>
+      <div>
+        <p>{t.kontak.teks}</p>
+        <div class="aksi">
+          <a class="tombol" href={akun.instagram}>{t.kontak.instagram}</a>
+          <a class="tombol garis" href={akun.github}>{t.kontak.github}</a>
+        </div>
       </div>
     </section>
   </main>
   <footer><p>{t.kaki}</p></footer>
+  <Pemandu label={t.kucing.keAtas} />
 </Dasar>
 
 <style>
@@ -120,11 +129,9 @@ const gambar: Record<string, ImageMetadata[]> = {
   .aksi { display: flex; flex-wrap: wrap; gap: .75rem; }
 
   h2 { font-size: clamp(2.4rem, 5vw, 3.75rem); line-height: 1; margin: 0 0 2.5rem; }
-  .utama { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(1.75rem, 4vw, 4rem); align-items: center; padding-block: 2.5rem; }
+  .utama { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(1.75rem, 4vw, 3.5rem); padding-block: 3rem; }
+  .utama:first-of-type { padding-top: 0; }
   .utama + .utama { border-top: 2px solid var(--garis); }
-  .gambar { display: flex; gap: clamp(.5rem, 1.5vw, 1.1rem); }
-  .gambar img { width: 100%; min-width: 0; flex: 1; height: auto; clip-path: var(--takik); }
-  .istiqomah .gambar { align-items: flex-start; }
   h3 { font-size: 2.1rem; line-height: 1.05; margin: 0 0 .8rem; }
   .cerita p { margin: 0 0 1.4rem; }
   .cerita dl { display: grid; gap: .9rem; margin: 0 0 1.4rem; }
@@ -132,39 +139,43 @@ const gambar: Record<string, ImageMetadata[]> = {
   .cerita dd { margin: 0; }
   .cerita .halus { margin-bottom: .6rem; }
 
-  .lainnya { font-size: 1.7rem; margin: 3.5rem 0 1rem; }
-  .ringkas { list-style: none; margin: 0; padding: 0; }
-  .ringkas li { position: relative; display: grid; grid-template-columns: 200px 1fr; gap: 1.75rem; align-items: center; padding-block: 1.1rem; border-top: 2px solid var(--garis); }
-  .ringkas li > div { display: grid; grid-template-columns: 1fr 1.5fr; gap: .2rem 2rem; align-items: baseline; }
-  .ringkas img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; clip-path: var(--takik); }
-  .ringkas h4 { grid-row: span 2; margin: 0; font-size: 1.5rem; }
+  .lainnya { font-size: 2.1rem; margin: 0; padding-top: 3rem; border-top: 2px solid var(--garis); }
+  .ringkas { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); }
+  .ringkas li { position: relative; }
+  .ringkas img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; clip-path: var(--takik); }
+  .ringkas h4 { margin: 1rem 0 .3rem; font-size: 1.5rem; line-height: 1.1; }
   .ringkas h4 a { color: inherit; text-decoration: none; }
   .ringkas h4 a::after { content: ''; position: absolute; inset: 0; }
-  .ringkas li:hover h4 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .ringkas li:hover h4 a { color: var(--aksen); }
   .ringkas h4 a:focus-visible { outline: none; }
-  .ringkas li:focus-within:has(:focus-visible) { outline: 3px solid var(--aksen); outline-offset: 4px; }
-  .ringkas p { margin: 0; }
+  .ringkas li:has(a:focus-visible) { outline: 3px solid var(--aksen); outline-offset: 8px; }
+  .ringkas p { margin: 0 0 .2rem; }
+
+  /* Project yang dipilih dari daftar keahlian ditandai sebentar. */
+  .utama, .ringkas li { scroll-margin-top: 1rem; }
+  .utama:target h3, .ringkas li:target h4 { color: var(--aksen); }
 
   #keahlian h2 { margin-bottom: 1rem; }
   .pengantar { margin: 0 0 2rem; }
   .keahlian { margin: 0; }
-  .keahlian > div { display: grid; grid-template-columns: 1fr 1.4fr 1.4fr; gap: .2rem 2rem; align-items: baseline; padding-block: 1.05rem; border-top: 2px solid var(--garis); }
+  .keahlian > div { display: grid; grid-template-columns: 1fr 1.4fr 1.4fr; gap: .2rem 2rem; align-items: baseline; padding-block: .85rem; border-top: 2px solid var(--garis); }
   .keahlian dt { font: 400 1.4rem/1.2 var(--huruf-judul); }
   .keahlian dd { margin: 0; }
+  .dipakai { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; }
+  .dipakai a { display: inline-flex; align-items: center; min-height: 36px; font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--garis); text-underline-offset: .35em; }
+  .dipakai a:hover { color: var(--aksen); text-decoration-color: currentColor; }
 
-  .kontak { padding-bottom: clamp(4rem, 9vw, 7rem); }
-  .kontak h2 { max-width: 14em; margin-bottom: 1.25rem; }
-  .kontak p { max-width: 36em; margin: 0 0 2rem; font-size: 1.1rem; }
+  .kontak { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: start; padding-bottom: clamp(4rem, 9vw, 7rem); }
+  .kontak h2 { margin: 0; }
+  .kontak p { margin: 0 0 1.5rem; }
   footer { border-top: 2px solid var(--garis); }
-  footer p { max-width: var(--lebar); margin: auto; padding: 1.5rem var(--tepi); color: var(--halus); font-size: .95rem; }
+  footer p { max-width: var(--lebar); margin: auto; padding: 1.5rem var(--tepi) 4.5rem; color: var(--halus); font-size: .95rem; }
 
-  /* Gambar project muncul halus saat digulir, tanpa JavaScript. */
+  /* Satu momen pembuka: nama tersusun, lalu karakter naik dan kucing melompat ke pundaknya. */
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .gambar img { animation: muncul linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
-    }
+    :global(html:not([data-kembali])) h1 { animation: susun .6s steps(8) both; }
   }
-  @keyframes muncul { from { opacity: .15; transform: translateY(24px); } }
+  @keyframes susun { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
 
   @media (max-width: 860px) {
     .pembuka { grid-template-columns: 1fr; gap: 0; min-height: 0; }
@@ -172,10 +183,10 @@ const gambar: Record<string, ImageMetadata[]> = {
     h1 { font-size: clamp(4.5rem, 24vw, 8rem); }
     .pembuka :global(.karakter) { width: min(100%, 440px); margin: 2.5rem auto 0; }
     .utama { grid-template-columns: 1fr; }
-    .keahlian > div, .ringkas li > div { grid-template-columns: 1fr; }
+    .kontak, .keahlian > div { grid-template-columns: 1fr; }
   }
   @media (max-width: 620px) {
-    .ringkas li { grid-template-columns: 104px 1fr; gap: 1rem; align-items: start; }
+    .ringkas { grid-template-columns: 1fr; gap: 2.25rem; }
     .aksi .tombol { flex: 1 1 auto; }
   }
 </style>

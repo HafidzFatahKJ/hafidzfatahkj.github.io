@@ -21,12 +21,13 @@ export const isi = {
       lihat: 'Lihat project',
       hubungi: 'Hubungi saya',
     },
-    kucing: { label: 'Elus kucing', balasan: ['Meong.', 'Purr...', 'Lagi.', 'Sudah, ngoding lagi.'] },
+    kucing: { label: 'Elus kucing', balasan: ['Meong.', 'Purr...', 'Lagi.', 'Sudah, ngoding lagi.'], keAtas: 'Kembali ke atas' },
     project: {
       judul: 'Project',
       kode: 'Lihat kode',
       kodeUntuk: 'Lihat kode {nama} di GitHub',
       lainnya: 'Project lainnya',
+      pilih: 'Pilih tampilan {nama}',
     },
     utama: [
       {
@@ -40,7 +41,11 @@ export const isi = {
         ],
         teknologi: 'PyTorch, OpenCV, FastAPI, React, TypeScript',
         catatan: 'Dikerjakan bersama Brian Satriyo Wibowo.',
-        alt: ['Halaman latihan AksaraLens dengan 20 aksara Jawa yang bisa dipilih'],
+        tampilan: [
+          ['Latihan', 'Halaman latihan AksaraLens dengan 20 aksara Jawa yang bisa dipilih'],
+          ['Hasil bacaan', 'Hasil bacaan AksaraLens: dua aksara dikenali sebagai kata nama'],
+          ['Galeri contoh', 'Galeri contoh tulisan tangan di AksaraLens'],
+        ],
         url: repo('aksaralens'),
       },
       {
@@ -54,7 +59,10 @@ export const isi = {
         ],
         teknologi: 'Flutter, Dart, Kotlin',
         catatan: '',
-        alt: ['Jadwal sepekan di aplikasi Istiqomah', 'Rincian tugas di aplikasi Istiqomah', 'Halaman perkenalan aplikasi Istiqomah'],
+        tampilan: [
+          ['Di HP', 'Tiga layar aplikasi Istiqomah: jadwal sepekan, rincian tugas, dan perkenalan'],
+          ['Di tablet', 'Halaman Hari ini Istiqomah di tablet dengan waktu salat, habit, dan catatan'],
+        ],
         url: repo('istiqomah'),
       },
       {
@@ -68,7 +76,12 @@ export const isi = {
         ],
         teknologi: 'C++, ESP32, Alpine.js, Tailwind CSS',
         catatan: 'Gambar diambil dari mode simulasi panel.',
-        alt: ['Panel web Jam Digital untuk memilih ekspresi karakter'],
+        tampilan: [
+          ['Karakter', 'Panel web Jam Digital untuk memilih ekspresi karakter'],
+          ['Waktu', 'Pengaturan waktu dan zona waktu di panel Jam Digital'],
+          ['Layar', 'Pengaturan kontras dan mode malam layar OLED'],
+          ['Perangkat', 'Halaman diagnosis perangkat ESP32'],
+        ],
         url: repo('jam-digital-esp32'),
       },
     ],
@@ -79,13 +92,13 @@ export const isi = {
     ],
     keahlian: {
       judul: 'Keahlian',
-      pengantar: 'Semua yang tertulis di sini sudah dipakai di project di atas.',
+      pengantar: 'Setiap keahlian sudah dipakai di project. Pilih nama project untuk melihatnya.',
       daftar: [
-        ['Web', 'Vue, React, TypeScript, Tailwind CSS', 'AksaraLens, HariKu, Rihlah Quest'],
-        ['Backend dan data', 'Laravel, FastAPI, PHP, Python, MySQL', 'AksaraLens, HariKu, Rihlah Quest'],
-        ['Android', 'Flutter, Dart, Kotlin', 'Istiqomah'],
-        ['Pengenalan gambar', 'PyTorch, OpenCV', 'AksaraLens'],
-        ['Perangkat', 'ESP32, C++, PlatformIO', 'Jam Digital'],
+        ['Web', 'Vue, React, TypeScript, Tailwind CSS', ['aksaralens', 'hariku', 'rihlah-quest']],
+        ['Backend dan data', 'Laravel, FastAPI, PHP, Python, MySQL', ['aksaralens', 'hariku', 'rihlah-quest']],
+        ['Android', 'Flutter, Dart, Kotlin', ['istiqomah']],
+        ['Pengenalan gambar', 'PyTorch, OpenCV', ['aksaralens']],
+        ['Perangkat', 'ESP32, C++, PlatformIO', ['jam-digital']],
       ],
       dipakai: 'Dipakai di',
     },
@@ -112,12 +125,13 @@ export const isi = {
       lihat: 'See projects',
       hubungi: 'Contact me',
     },
-    kucing: { label: 'Pet the cat', balasan: ['Meow.', 'Purr...', 'Again.', 'Okay, back to coding.'] },
+    kucing: { label: 'Pet the cat', balasan: ['Meow.', 'Purr...', 'Again.', 'Okay, back to coding.'], keAtas: 'Back to top' },
     project: {
       judul: 'Projects',
       kode: 'View code',
       kodeUntuk: 'View code for {nama} on GitHub',
       lainnya: 'More projects',
+      pilih: 'Choose a view of {nama}',
     },
     utama: [
       {
@@ -131,7 +145,11 @@ export const isi = {
         ],
         teknologi: 'PyTorch, OpenCV, FastAPI, React, TypeScript',
         catatan: 'Built together with Brian Satriyo Wibowo.',
-        alt: ['AksaraLens practice page with 20 Javanese letters to choose from'],
+        tampilan: [
+          ['Practice', 'AksaraLens practice page with 20 Javanese letters to choose from'],
+          ['Reading result', 'AksaraLens result: two letters recognised as the word nama'],
+          ['Sample gallery', 'Gallery of handwriting samples in AksaraLens'],
+        ],
         url: repo('aksaralens'),
       },
       {
@@ -145,7 +163,10 @@ export const isi = {
         ],
         teknologi: 'Flutter, Dart, Kotlin',
         catatan: 'The app interface is in Indonesian.',
-        alt: ['Weekly schedule in the Istiqomah app', 'Task details in the Istiqomah app', 'Welcome screen of the Istiqomah app'],
+        tampilan: [
+          ['On a phone', 'Three Istiqomah screens: weekly schedule, task details and welcome page'],
+          ['On a tablet', 'Istiqomah Today page on a tablet with prayer times, habits and notes'],
+        ],
         url: repo('istiqomah'),
       },
       {
@@ -159,7 +180,12 @@ export const isi = {
         ],
         teknologi: 'C++, ESP32, Alpine.js, Tailwind CSS',
         catatan: 'The image comes from the panel’s simulation mode.',
-        alt: ['Jam Digital web panel for choosing the character’s expression'],
+        tampilan: [
+          ['Character', 'Jam Digital web panel for choosing the character’s expression'],
+          ['Time', 'Time and time zone settings in the Jam Digital panel'],
+          ['Display', 'Contrast and night mode settings for the OLED screen'],
+          ['Device', 'ESP32 device diagnostics page'],
+        ],
         url: repo('jam-digital-esp32'),
       },
     ],
@@ -170,13 +196,13 @@ export const isi = {
     ],
     keahlian: {
       judul: 'Skills',
-      pengantar: 'Everything listed here is used in the projects above.',
+      pengantar: 'Every skill has been used in a project. Pick a project name to see it.',
       daftar: [
-        ['Web', 'Vue, React, TypeScript, Tailwind CSS', 'AksaraLens, HariKu, Rihlah Quest'],
-        ['Backend and data', 'Laravel, FastAPI, PHP, Python, MySQL', 'AksaraLens, HariKu, Rihlah Quest'],
-        ['Android', 'Flutter, Dart, Kotlin', 'Istiqomah'],
-        ['Image recognition', 'PyTorch, OpenCV', 'AksaraLens'],
-        ['Devices', 'ESP32, C++, PlatformIO', 'Jam Digital'],
+        ['Web', 'Vue, React, TypeScript, Tailwind CSS', ['aksaralens', 'hariku', 'rihlah-quest']],
+        ['Backend and data', 'Laravel, FastAPI, PHP, Python, MySQL', ['aksaralens', 'hariku', 'rihlah-quest']],
+        ['Android', 'Flutter, Dart, Kotlin', ['istiqomah']],
+        ['Image recognition', 'PyTorch, OpenCV', ['aksaralens']],
+        ['Devices', 'ESP32, C++, PlatformIO', ['jam-digital']],
       ],
       dipakai: 'Used in',
     },

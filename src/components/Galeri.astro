@@ -1,0 +1,76 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  tampilan: readonly (readonly [string, string])[];
+  gambar: ImageMetadata[][];
+  label: string;
+}
+const { tampilan, gambar, label } = Astro.props;
+---
+
+<div class="galeri" data-galeri>
+  <div class="layar">
+    {tampilan.map(([, alt], i) => (
+      <div class:list={['lembar', { aktif: i === 0, jajar: gambar[i].length > 1 }]} data-lembar role="img" aria-label={alt}>
+        {gambar[i].map((g) => (
+          <Image src={g} alt=""
+            widths={gambar[i].length > 1 ? [202, 404] : [480, 760, Math.min(1200, g.width)]}
+            sizes={gambar[i].length > 1 ? '(max-width: 860px) 30vw, 215px' : '(max-width: 860px) 92vw, 680px'} />
+        ))}
+      </div>
+    ))}
+  </div>
+  <div class="pilihan" role="group" aria-label={label}>
+    {tampilan.map(([nama], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pilih>{nama}</button>)}
+  </div>
+</div>
+
+<style>
+  .layar { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--garis); clip-path: var(--takik); }
+  .lembar { position: absolute; inset: 0; visibility: hidden; }
+  .lembar.aktif { visibility: visible; z-index: 1; }
+  .lembar.lama { visibility: visible; }
+  .lembar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .jajar { display: flex; gap: 2.5%; padding: 4% 4% 0; background: var(--garis); }
+  .jajar img { flex: 1; min-width: 0; }
+
+  .pilihan { display: none; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .6rem; }
+  :global([data-js]) .pilihan { display: flex; }
+  button { min-height: 44px; padding: 0; font: inherit; font-weight: 550; color: var(--halus); background: none; border: 0; border-block: 4px solid transparent; cursor: pointer; }
+  button:hover { color: var(--tinta); }
+  button[aria-pressed='true'] { color: var(--tinta); border-bottom-color: var(--aksen); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lembar.masuk { mask: var(--pudar) 0 0 / 1200% 100% no-repeat; animation: pudar .45s steps(11) both; }
+    @supports (animation-timeline: view()) {
+      .layar { animation: naik linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    }
+  }
+  @keyframes naik { from { transform: translateY(48px); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-galeri]').forEach((galeri) => {
+    const lembar = [...galeri.querySelectorAll<HTMLElement>('[data-lembar]')];
+    const tombol = [...galeri.querySelectorAll<HTMLButtonElement>('[data-pilih]')];
+    let kini = 0;
+    tombol.forEach((t, i) => t.addEventListener('click', async () => {
+      if (i === kini) return;
+      const lama = lembar[kini];
+      const baru = lembar[i];
+      kini = i;
+      tombol.forEach((x, n) => x.setAttribute('aria-pressed', String(n === i)));
+      await Promise.all([...baru.querySelectorAll('img')].map((g) => { g.loading = 'eager'; return g.decode().catch(() => {}); }));
+      if (kini !== i) return;
+      lembar.forEach((l) => { if (l !== baru) l.classList.remove('aktif', 'masuk', 'lama'); });
+      lama.classList.add('lama');
+      baru.classList.remove('lama');
+      baru.classList.add('aktif', 'masuk');
+      const rapikan = () => { if (kini === i) { lama.classList.remove('lama'); baru.classList.remove('masuk'); } };
+      if (baru.getAnimations().length) baru.addEventListener('animationend', rapikan, { once: true });
+      else rapikan();
+    }));
+  });
+</script>

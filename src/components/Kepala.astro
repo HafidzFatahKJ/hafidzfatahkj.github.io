@@ -32,6 +32,10 @@ const t = isi[Astro.props.bahasa];
   .alat { display: flex; align-items: center; }
   a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; color: inherit; text-decoration: none; }
   nav a, .alat a { padding: 0 .75rem; font-weight: 550; }
+  nav a { position: relative; }
+  nav a::after { content: ''; position: absolute; inset: auto .75rem .3rem; height: 4px; background: var(--aksen); transform: scaleX(0); transform-origin: left; }
+  nav a[aria-current]::after { transform: none; }
+  @media (prefers-reduced-motion: no-preference) { nav a::after { transition: transform .25s steps(5); } }
   nav a:hover, .alat a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
   button { width: 44px; padding: 0; background: none; border: 0; cursor: pointer; }
   button[hidden] { display: none; }
@@ -63,10 +67,26 @@ const t = isi[Astro.props.bahasa];
     }
   };
   tombol?.addEventListener('click', () => {
-    akar.dataset.tema = akar.dataset.mode === 'gelap' ? 'terang' : 'gelap';
-    try { localStorage.setItem('tema', akar.dataset.tema); } catch {}
-    terapkan();
+    const ganti = () => {
+      akar.dataset.tema = akar.dataset.mode === 'gelap' ? 'terang' : 'gelap';
+      try { localStorage.setItem('tema', akar.dataset.tema); } catch {}
+      terapkan();
+    };
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(ganti);
+    else ganti();
   });
   gelapSistem.addEventListener('change', terapkan);
   terapkan();
+
+  // Tandai menu bagian yang sedang dibaca.
+  const tautan = new Map([...document.querySelectorAll<HTMLAnchorElement>('nav a')].map((a) => [a.hash.slice(1), a]));
+  const pengamat = new IntersectionObserver(
+    (daftar) => daftar.forEach(({ target, isIntersecting }) => {
+      const a = tautan.get(target.id);
+      if (isIntersecting) a?.setAttribute('aria-current', 'true');
+      else a?.removeAttribute('aria-current');
+    }),
+    { rootMargin: '-45% 0px -54%' },
+  );
+  tautan.forEach((_, id) => { const b = document.getElementById(id); if (b) pengamat.observe(b); });
 </script>
