@@ -1,4 +1,5 @@
-// Peta 36 x 36 kotak. Kode warna: k wajah, d bingkai, g hoodie, m tepi teduh, w tepi terang, a aksen.
+// Kode warna: k wajah, d bingkai, g hoodie, m tepi teduh, w tepi terang, a aksen.
+// Kepala dan kucing, dimulai dari kolom 0 baris 0.
 export const peta = [
   '....................................',
   '....................................',
@@ -22,18 +23,21 @@ export const peta = [
   '......wggdkkkkkkkdggm..wwwwwww......',
   '......wgggdddddddgggm..wwwwwww.w....',
   '.......wgggggggggggm...wwwwwww.w....',
-  '.....wwwgggggggggggwwm.wwwwwwwww....',
-  '...wwgggdgggggggggdgggmwww.wwww.....',
-  '..wggggggdggwgwggdgggggmmmmmmmmmm...',
-  '.wgggggggggdwgwdgggggggggggggggggmmm',
-  '.wggggggggggwgwggggggggggggggggggggg',
-  'wgggggggggggwgwggggggggggggggggggggg',
-  'wggggggggggggggggggggggggggggggggggg',
-  'wggggggggggggggggggggggggggggggggggg',
-  'wggggggggggggggggggggggggggggggggggg',
-  'wggggggggggggggggggggggggggggggggggg',
-  'wggggggggggggggggggggggggggggggggggg',
-  'wggggggggggggggggggggggggggggggggggg',
-  'wggggggggggggggggggggggggggggggggggg',
-  'wggggggggggggggggggggggggggggggggggg',
+  '.......................wwwwwwwww....',
+  '.......................www.wwww.....',
+];
+
+// Bahu dan lengan, dimulai dari kolom -5 baris 22. Simetris terhadap kolom 13.
+export const tubuh = [
+  '..........wwwgggggggggggmmm..........',
+  '......wwwwgggdgggggggggdgggmmmm......',
+  '...wwwggggggggdggwgwggdggggggggmmm...',
+  '..wgggggggggggggdwgwdgggggggggggggm..',
+  '.wgggggggggggggggwgwgggggggggggggggm.',
+  'wgggggdggggggggggwgwggggggggggdgggggm',
+  'wggggdgggggggggggggggggggggggggdggggm',
+  'wggggdgggggggggggggggggggggggggdggggm',
+  'wgggdgggggggggggggggggggggggggggdgggm',
+  'wgggdgggggggggggggggggggggggggggdgggm',
+  'wgggdgggggggggggggggggggggggggggdgggm',
 ];
