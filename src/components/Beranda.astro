@@ -1,0 +1,181 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Dasar from '../layouts/Dasar.astro';
+import Kepala from './Kepala.astro';
+import Karakter from './Karakter.astro';
+import { akun, isi, type Bahasa } from '../data/isi';
+import aksaralens from '../assets/aksaralens.png';
+import tugas from '../assets/istiqomah-tugas.png';
+import pekan from '../assets/istiqomah-pekan.png';
+import perkenalan from '../assets/istiqomah-perkenalan.png';
+import jam from '../assets/jam-digital.png';
+import hariku from '../assets/hariku.png';
+import rihlah from '../assets/rihlah-quest.png';
+import data from '../assets/data-penjualan.png';
+
+interface Props { bahasa: Bahasa }
+const { bahasa } = Astro.props;
+const t = isi[bahasa];
+const gambar: Record<string, ImageMetadata[]> = {
+  aksaralens: [aksaralens], istiqomah: [pekan, tugas, perkenalan], 'jam-digital': [jam],
+  hariku: [hariku], 'rihlah-quest': [rihlah], 'data-penjualan': [data],
+};
+---
+
+<Dasar bahasa={bahasa}>
+  <a class="lompat" href="#isi">{t.lompat}</a>
+  <Kepala bahasa={bahasa} />
+  <main id="isi" tabindex="-1">
+    <section class="pembuka">
+      <div class="kata">
+        <h1>Hafidz <br />Fatah</h1>
+        <p>{t.pembuka.kalimat}</p>
+        <div class="aksi">
+          <a class="tombol" href="#project">{t.pembuka.lihat}</a>
+          <a class="tombol garis" href="#kontak">{t.pembuka.hubungi}</a>
+        </div>
+      </div>
+      <Karakter labelKucing={t.kucing.label} balasan={t.kucing.balasan} />
+    </section>
+
+    <section id="project" class="bagian">
+      <h2>{t.project.judul}</h2>
+      {t.utama.map((p) => (
+        <article class:list={['utama', p.id]}>
+          <div class="gambar">
+            {gambar[p.id].map((g, i) => (
+              <Image src={g} alt={p.alt[i] ?? ''}
+                widths={p.id === 'istiqomah' ? [202, 404] : [480, 760, Math.min(1200, g.width)]}
+                sizes={p.id === 'istiqomah' ? '(max-width: 860px) 30vw, 215px' : '(max-width: 860px) 92vw, 680px'} />
+            ))}
+          </div>
+          <div class="cerita">
+            <h3>{p.nama}</h3>
+            <p>{p.ringkas}</p>
+            <dl>
+              {p.fakta.map(([nilai, arti]) => <div><dt>{nilai}</dt><dd>{arti}</dd></div>)}
+            </dl>
+            <p class="halus">{p.teknologi}. {p.catatan}</p>
+            <a class="tautan" href={p.url} aria-label={t.project.kodeUntuk.replace('{nama}', p.nama)}>{t.project.kode}</a>
+          </div>
+        </article>
+      ))}
+
+      <h3 class="lainnya">{t.project.lainnya}</h3>
+      <ul class="ringkas">
+        {t.ringkas.map((p) => (
+          <li>
+            <Image src={gambar[p.id][0]} alt="" widths={[240, 480]} sizes="(max-width: 620px) 104px, 200px" />
+            <div>
+              <h4><a href={p.url}>{p.nama}</a></h4>
+              <p>{p.teks}</p>
+              <p class="halus">{p.teknologi}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="keahlian" class="bagian">
+      <h2>{t.keahlian.judul}</h2>
+      <p class="pengantar">{t.keahlian.pengantar}</p>
+      <dl class="keahlian">
+        {t.keahlian.daftar.map(([bidang, alat, dipakai]) => (
+          <div>
+            <dt>{bidang}</dt>
+            <dd>{alat}</dd>
+            <dd class="halus">{t.keahlian.dipakai} {dipakai}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section id="kontak" class="bagian kontak">
+      <h2>{t.kontak.judul}</h2>
+      <p>{t.kontak.teks}</p>
+      <div class="aksi">
+        <a class="tombol" href={akun.instagram}>{t.kontak.instagram}</a>
+        <a class="tombol garis" href={akun.github}>{t.kontak.github}</a>
+      </div>
+    </section>
+  </main>
+  <footer><p>{t.kaki}</p></footer>
+</Dasar>
+
+<style>
+  section { max-width: var(--lebar); margin: auto; padding-inline: var(--tepi); }
+  .bagian { padding-block: clamp(4rem, 9vw, 7rem) 0; }
+  main:focus { outline: none; }
+
+  .pembuka {
+    display: grid; grid-template-columns: 1fr minmax(0, 1.2fr); gap: 2rem; align-items: end;
+    min-height: min(calc(100svh - 58px), 760px); position: relative;
+  }
+  .pembuka::after { content: ''; position: absolute; inset: auto calc(50% - 50vw) 0; height: 2px; background: var(--garis); }
+  .kata { align-self: center; padding-block: 3rem; }
+  h1 { font-size: clamp(4rem, 11.5vw, 9rem); line-height: .82; margin: 0 0 1.75rem -.04em; }
+  .kata p { font-size: clamp(1.1rem, 1.6vw, 1.3rem); max-width: 27em; margin: 0 0 2rem; }
+
+  .aksi { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+  h2 { font-size: clamp(2.4rem, 5vw, 3.75rem); line-height: 1; margin: 0 0 2.5rem; }
+  .utama { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(1.75rem, 4vw, 4rem); align-items: center; padding-block: 2.5rem; }
+  .utama + .utama { border-top: 2px solid var(--garis); }
+  .gambar { display: flex; gap: clamp(.5rem, 1.5vw, 1.1rem); }
+  .gambar img { width: 100%; min-width: 0; flex: 1; height: auto; clip-path: var(--takik); }
+  .istiqomah .gambar { align-items: flex-start; }
+  h3 { font-size: 2.1rem; line-height: 1.05; margin: 0 0 .8rem; }
+  .cerita p { margin: 0 0 1.4rem; }
+  .cerita dl { display: grid; gap: .9rem; margin: 0 0 1.4rem; }
+  .cerita dt { font-size: 1.3rem; font-weight: 700; line-height: 1.25; color: var(--aksen); font-variant-numeric: tabular-nums; }
+  .cerita dd { margin: 0; }
+  .cerita .halus { margin-bottom: .6rem; }
+
+  .lainnya { font-size: 1.7rem; margin: 3.5rem 0 1rem; }
+  .ringkas { list-style: none; margin: 0; padding: 0; }
+  .ringkas li { position: relative; display: grid; grid-template-columns: 200px 1fr; gap: 1.75rem; align-items: center; padding-block: 1.1rem; border-top: 2px solid var(--garis); }
+  .ringkas li > div { display: grid; grid-template-columns: 1fr 1.5fr; gap: .2rem 2rem; align-items: baseline; }
+  .ringkas img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; clip-path: var(--takik); }
+  .ringkas h4 { grid-row: span 2; margin: 0; font-size: 1.5rem; }
+  .ringkas h4 a { color: inherit; text-decoration: none; }
+  .ringkas h4 a::after { content: ''; position: absolute; inset: 0; }
+  .ringkas li:hover h4 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .ringkas h4 a:focus-visible { outline: none; }
+  .ringkas li:focus-within:has(:focus-visible) { outline: 3px solid var(--aksen); outline-offset: 4px; }
+  .ringkas p { margin: 0; }
+
+  #keahlian h2 { margin-bottom: 1rem; }
+  .pengantar { margin: 0 0 2rem; }
+  .keahlian { margin: 0; }
+  .keahlian > div { display: grid; grid-template-columns: 1fr 1.4fr 1.4fr; gap: .2rem 2rem; align-items: baseline; padding-block: 1.05rem; border-top: 2px solid var(--garis); }
+  .keahlian dt { font: 400 1.4rem/1.2 var(--huruf-judul); }
+  .keahlian dd { margin: 0; }
+
+  .kontak { padding-bottom: clamp(4rem, 9vw, 7rem); }
+  .kontak h2 { max-width: 14em; margin-bottom: 1.25rem; }
+  .kontak p { max-width: 36em; margin: 0 0 2rem; font-size: 1.1rem; }
+  footer { border-top: 2px solid var(--garis); }
+  footer p { max-width: var(--lebar); margin: auto; padding: 1.5rem var(--tepi); color: var(--halus); font-size: .95rem; }
+
+  /* Gambar project muncul halus saat digulir, tanpa JavaScript. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .gambar img { animation: muncul linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    }
+  }
+  @keyframes muncul { from { opacity: .15; transform: translateY(24px); } }
+
+  @media (max-width: 860px) {
+    .pembuka { grid-template-columns: 1fr; gap: 0; min-height: 0; }
+    .kata { padding-block: 2.5rem 1rem; }
+    h1 { font-size: clamp(4.5rem, 24vw, 8rem); }
+    .pembuka :global(.karakter) { width: min(100%, 440px); margin: 2.5rem auto 0; }
+    .utama { grid-template-columns: 1fr; }
+    .keahlian > div, .ringkas li > div { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .ringkas li { grid-template-columns: 104px 1fr; gap: 1rem; align-items: start; }
+    .aksi .tombol { flex: 1 1 auto; }
+  }
+</style>

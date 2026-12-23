@@ -1,0 +1,90 @@
+---
+import '@fontsource/pixelify-sans/latin-400.css';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '../styles/dasar.css';
+import hurufJudul from '@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2?url';
+import hurufIsi from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import { akun, isi, type Bahasa } from '../data/isi';
+
+interface Props { bahasa: Bahasa; judul?: string; hilang?: boolean }
+const { bahasa, judul, hilang = false } = Astro.props;
+const t = isi[bahasa];
+const penuh = (alamat: string) => new URL(alamat, Astro.site).href;
+const kanonik = penuh(t.alamat);
+const gambar = penuh(`/og-${bahasa}.png`);
+
+const data = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfilePage',
+      '@id': `${kanonik}#halaman`,
+      url: kanonik,
+      name: t.judul,
+      description: t.deskripsi,
+      inLanguage: bahasa,
+      mainEntity: { '@id': `${penuh('/')}#orang` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${penuh('/')}#orang`,
+      name: 'Hafidz Fatah',
+      alternateName: ['Hafidz Fatah Kamaluddin Jabbar', 'yantoCarbonara', 'zyhapis'],
+      url: penuh('/'),
+      image: penuh('/karakter.png'),
+      sameAs: [akun.github, akun.instagram],
+      knowsAbout: ['Vue', 'React', 'TypeScript', 'Laravel', 'FastAPI', 'Flutter', 'PyTorch', 'ESP32'],
+    },
+    ...[...t.utama.map((p) => [p.nama, p.ringkas, p.url]), ...t.ringkas.map((p) => [p.nama, p.teks, p.url])].map(
+      ([name, description, codeRepository]) => ({
+        '@type': 'SoftwareSourceCode', name, description, codeRepository,
+        author: { '@id': `${penuh('/')}#orang` },
+      }),
+    ),
+  ],
+};
+---
+
+<!doctype html>
+<html lang={bahasa}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{judul ?? t.judul}</title>
+    <meta name="description" content={t.deskripsi} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e3e8e1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e11" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/ikon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/karakter.png" />
+    <link rel="preload" href={hurufJudul} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={hurufIsi} as="font" type="font/woff2" crossorigin />
+    {hilang ? <meta name="robots" content="noindex" /> : (
+      <Fragment>
+        <link rel="canonical" href={kanonik} />
+        <link rel="alternate" hreflang="id" href={penuh('/')} />
+        <link rel="alternate" hreflang="en" href={penuh('/en/')} />
+        <link rel="alternate" hreflang="x-default" href={penuh('/')} />
+        <link rel="sitemap" href="/sitemap-index.xml" />
+        <meta property="og:type" content="profile" />
+        <meta property="og:site_name" content="Hafidz Fatah" />
+        <meta property="og:title" content={t.judul} />
+        <meta property="og:description" content={t.deskripsi} />
+        <meta property="og:url" content={kanonik} />
+        <meta property="og:locale" content={bahasa === 'id' ? 'id_ID' : 'en_US'} />
+        <meta property="og:image" content={gambar} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={t.pembuka.kalimat} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+      </Fragment>
+    )}
+    <script is:inline>
+      try { const t = localStorage.getItem('tema'); if (t === 'gelap' || t === 'terang') document.documentElement.dataset.tema = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

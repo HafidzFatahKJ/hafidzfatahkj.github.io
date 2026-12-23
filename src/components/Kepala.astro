@@ -1,0 +1,72 @@
+---
+import { isi, type Bahasa } from '../data/isi';
+interface Props { bahasa: Bahasa }
+const t = isi[Astro.props.bahasa];
+---
+
+<header class="kepala">
+  <div class="isi">
+    <a class="nama" href={t.alamat}>Hafidz Fatah</a>
+    <nav aria-label={t.nav.label}>
+      <a href="#project">{t.nav.project}</a>
+      <a href="#keahlian">{t.nav.keahlian}</a>
+      <a href="#kontak">{t.nav.kontak}</a>
+    </nav>
+    <div class="alat">
+      <a href={t.bahasaLain.alamat} hreflang={t.bahasaLain.kode} lang={t.bahasaLain.kode} aria-label={`${t.bahasaLain.singkat}, ${t.bahasaLain.label}`}>{t.bahasaLain.singkat}</a>
+      <button type="button" data-tema-tombol data-ke-gelap={t.tema.keGelap} data-ke-terang={t.tema.keTerang} aria-label={t.tema.keGelap} hidden>
+        <svg viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true">
+          <path class="matahari" d="M5 0h1v2h-1zM5 9h1v2h-1zM0 5h2v1h-2zM9 5h2v1h-2zM1 1h1v1h-1zM9 1h1v1h-1zM1 9h1v1h-1zM9 9h1v1h-1zM4 3h3v1h1v3h-1v1h-3v-1h-1v-3h1z" />
+          <path class="bulan" d="M4 1h3v1h-1v1h-1v3h1v1h3v-1h1v2h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-2h1z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .kepala { position: sticky; top: 0; z-index: 10; background: var(--latar); border-bottom: 2px solid var(--garis); }
+  .isi { display: flex; align-items: center; gap: 1.5rem; max-width: var(--lebar); margin: auto; padding: .4rem var(--tepi); }
+  .nama { font: 400 1.35rem/1 var(--huruf-judul); }
+  nav { display: flex; gap: .25rem; margin-left: auto; }
+  .alat { display: flex; align-items: center; }
+  a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; color: inherit; text-decoration: none; }
+  nav a, .alat a { padding: 0 .75rem; font-weight: 550; }
+  nav a:hover, .alat a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
+  button { width: 44px; padding: 0; background: none; border: 0; cursor: pointer; }
+  button[hidden] { display: none; }
+  button:hover { color: var(--aksen); }
+  svg { fill: currentColor; }
+  :global([data-mode='gelap']) .bulan, :global([data-mode='terang']) .matahari { display: none; }
+  @media (max-width: 620px) {
+    .isi { flex-wrap: wrap; gap: 0 .5rem; padding-block: .2rem; }
+    .alat { margin-left: auto; }
+    nav { order: 3; width: 100%; margin: 0 -.75rem; }
+  }
+</style>
+
+<script>
+  const akar = document.documentElement;
+  const tombol = document.querySelector<HTMLButtonElement>('[data-tema-tombol]');
+  const gelapSistem = matchMedia('(prefers-color-scheme: dark)');
+
+  const terapkan = () => {
+    const mode = akar.dataset.tema ?? (gelapSistem.matches ? 'gelap' : 'terang');
+    akar.dataset.mode = mode;
+    if (tombol) {
+      tombol.hidden = false;
+      tombol.setAttribute('aria-label', (mode === 'gelap' ? tombol.dataset.keTerang : tombol.dataset.keGelap) ?? '');
+    }
+    if (akar.dataset.tema) {
+      const warna = mode === 'gelap' ? '#0e0e11' : '#e3e8e1';
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', warna));
+    }
+  };
+  tombol?.addEventListener('click', () => {
+    akar.dataset.tema = akar.dataset.mode === 'gelap' ? 'terang' : 'gelap';
+    try { localStorage.setItem('tema', akar.dataset.tema); } catch {}
+    terapkan();
+  });
+  gelapSistem.addEventListener('change', terapkan);
+  terapkan();
+</script>

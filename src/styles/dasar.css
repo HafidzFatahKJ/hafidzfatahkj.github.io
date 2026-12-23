@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+  --latar: light-dark(#e3e8e1, #0e0e11);
+  --tinta: light-dark(#17181c, #ece8de);
+  --halus: light-dark(#4c534d, #a5a29d);
+  --garis: light-dark(#c3cbc1, #2a2a31);
+  --aksen: light-dark(#2f6140, #8fb896);
+
+  /* Karakter: malam memakai kucing putih, siang memakai kucing hitam. */
+  --px-wajah: light-dark(#17181c, #050507);
+  --px-bingkai: light-dark(#7f8a80, #2a2a31);
+  --px-hoodie: light-dark(#a9b5a9, #4a4a52);
+  --px-teduh: light-dark(#5b645c, #969492);
+  --px-tepi: light-dark(#17181c, #ece8de);
+  --px-mata: #ece8de;
+  --px-kucing: light-dark(#17181c, #ece8de);
+
+  --huruf-judul: 'Pixelify Sans', system-ui, sans-serif;
+  --lebar: 1200px;
+  --tepi: clamp(1.15rem, 4vw, 2.5rem);
+  --s: 6px;
+  --takik: polygon(
+    var(--s) 0, calc(100% - var(--s)) 0, calc(100% - var(--s)) var(--s), 100% var(--s),
+    100% calc(100% - var(--s)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s)) 100%, var(--s) 100%,
+    var(--s) calc(100% - var(--s)), 0 calc(100% - var(--s)), 0 var(--s), var(--s) var(--s)
+  );
+}
+[data-tema='gelap'] { color-scheme: dark; }
+[data-tema='terang'] { color-scheme: light; }
+
+*, ::before, ::after { box-sizing: border-box; }
+html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+@media (max-width: 620px) { html { scroll-padding-top: 6.5rem; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--latar); color: var(--tinta); font: 400 1.0625rem/1.6 'Plus Jakarta Sans Variable', system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, h4, dt, .nama { font-variant-ligatures: none !important; } /* "fi" menyatu sulit dibaca */
+h1, h2, h3, h4 { font-family: var(--huruf-judul); font-weight: 400; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+.halus { color: var(--halus); }
+:focus-visible { outline: 3px solid var(--aksen); outline-offset: 4px; }
+::selection { background: var(--aksen); color: var(--latar); }
+
+.tautan { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration-thickness: 2px; text-underline-offset: .35em; text-decoration-color: var(--aksen); }
+.tautan:hover { color: var(--aksen); }
+
+/* Sudut bertakik dibuat dari box-shadow supaya garis fokus tidak ikut terpotong. */
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin: 4px; padding: 0 1.3rem;
+  font-weight: 650; text-decoration: none; background: var(--tinta); color: var(--latar);
+  box-shadow: 0 -4px var(--tinta), 0 4px var(--tinta), -4px 0 var(--tinta), 4px 0 var(--tinta);
+}
+.tombol:hover { background: var(--aksen); box-shadow: 0 -4px var(--aksen), 0 4px var(--aksen), -4px 0 var(--aksen), 4px 0 var(--aksen); }
+.tombol.garis { background: var(--latar); color: var(--tinta); }
+.tombol.garis:hover { color: var(--aksen); }
+.tombol:focus-visible { outline-offset: 8px; }
+
+.lompat { position: absolute; left: 1rem; top: -5rem; z-index: 20; padding: .7rem 1rem; background: var(--tinta); color: var(--latar); }
+.lompat:focus { top: .6rem; }
+
+@media print { .kepala, .karakter, .lompat { display: none !important; } }

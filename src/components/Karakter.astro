@@ -1,0 +1,116 @@
+---
+import { peta } from '../data/karakter';
+
+interface Props { labelKucing: string; balasan: readonly string[] }
+const { labelKucing, balasan } = Astro.props;
+
+type Sel = [x: number, y: number];
+// Gabungkan kotak sewarna yang bersebelahan menjadi satu jalur supaya SVG ringan.
+const jalur = (sel: Sel[]) => {
+  const ada = new Set(sel.map(([x, y]) => `${x},${y}`));
+  let d = '';
+  for (const [x, y] of sel) {
+    if (ada.has(`${x - 1},${y}`)) continue;
+    let n = 1;
+    while (ada.has(`${x + n},${y}`)) n++;
+    d += `M${x} ${y}h${n}v1h-${n}z`;
+  }
+  return d;
+};
+
+const sosok: Record<string, Sel[]> = { k: [], d: [], g: [], m: [], w: [] };
+const badan: Sel[] = [], ekor: Sel[] = [], hidung: Sel[] = [];
+peta.forEach((baris, y) =>
+  [...baris].forEach((kode, x) => {
+    if (kode === '.' || y > 30) return; // baris bawah terpotong garis pembuka
+    if (x >= 23 && y >= 12 && y <= 23) {
+      if (kode === 'a') hidung.push([x, y]);
+      else if (x === 31 && y < 22) ekor.push([x, y]);
+      else badan.push([x, y]);
+      return;
+    }
+    const mata = kode === 'w' && (y === 15 || y === 16) && x >= 10 && x <= 16;
+    sosok[mata ? 'k' : kode].push([x, y]);
+  }),
+);
+---
+
+<div class="karakter" data-karakter>
+  <svg viewBox="0 5 36 26" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    {Object.entries(sosok).map(([kode, sel]) => <path class={`p-${kode}`} d={jalur(sel)} />)}
+    <g class="mata" data-mata>
+      <path class="p-mata" d="M10 15h2v2h-2zM15 15h2v2h-2z" />
+    </g>
+    <g class="kucing">
+      <path class="p-kucing" d={jalur(badan)} />
+      <path class="p-mata-kucing buka" d="M24 15h1v1h-1zM28 15h1v1h-1z" />
+      <path class="p-a" d={jalur(hidung)} />
+      <path class="p-kucing ekor" d={jalur(ekor)} />
+      <path class="p-kucing" d="M31 21h1v1h-1z" />
+    </g>
+    <path class="p-a hati" d="M25 6h1v1h-1zM27 6h1v1h-1zM24 7h5v1h-5zM25 8h3v1h-3zM26 9h1v1h-1z" />
+  </svg>
+  <button type="button" class="elus" aria-label={labelKucing} data-elus data-balasan={JSON.stringify(balasan)}></button>
+  <p class="balon" role="status" data-balon></p>
+</div>
+
+<style>
+  .karakter { position: relative; line-height: 0; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .p-k { fill: var(--px-wajah); } .p-d { fill: var(--px-bingkai); } .p-g { fill: var(--px-hoodie); }
+  .p-m { fill: var(--px-teduh); } .p-w { fill: var(--px-tepi); } .p-a { fill: var(--aksen); }
+  .p-mata { fill: var(--px-mata); } .p-kucing { fill: var(--px-kucing); } .p-mata-kucing { fill: var(--latar); }
+  .hati { opacity: 0; }
+  .elus { position: absolute; left: 62%; top: 25%; width: 29%; height: 50%; padding: 0; background: none; border: 0; cursor: pointer; }
+  .balon {
+    position: absolute; right: 2%; bottom: 86%; margin: 0; padding: .55em .8em; white-space: nowrap;
+    font: 400 1.05rem/1.2 var(--huruf-judul); color: var(--latar); background: var(--tinta);
+    clip-path: var(--takik); visibility: hidden;
+  }
+  .karakter.senang .balon { visibility: visible; }
+  .karakter.senang .buka { transform: translateY(.35px) scaleY(.3); transform-box: fill-box; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mata .p-mata { animation: kedip 5.5s steps(1) infinite; transform-box: fill-box; transform-origin: center; }
+    .ekor { animation: ekor 3.2s steps(1) infinite; }
+    .karakter.senang .kucing { animation: lompat .45s steps(1); }
+    .karakter.senang .hati { animation: hati 1.2s steps(1); }
+  }
+  @keyframes kedip { 0%, 100% { transform: none; } 96% { transform: scaleY(.25); } 98.5% { transform: none; } }
+  @keyframes ekor { 0%, 100% { transform: none; } 55% { transform: translateX(1px); } 70% { transform: none; } 80% { transform: translateX(1px); } 92% { transform: none; } }
+  @keyframes lompat { 0% { transform: translateY(-1px); } 25% { transform: translateY(-2px); } 65% { transform: translateY(-1px); } 90% { transform: none; } }
+  @keyframes hati { 0% { opacity: 1; transform: translateY(2px); } 25% { opacity: 1; transform: translateY(1px); } 50% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+</style>
+
+<script>
+  const wadah = document.querySelector<HTMLElement>('[data-karakter]');
+  const mata = wadah?.querySelector<SVGGElement>('[data-mata]');
+  const tombol = wadah?.querySelector<HTMLButtonElement>('[data-elus]');
+  const balon = wadah?.querySelector<HTMLElement>('[data-balon]');
+
+  if (wadah && mata && tombol && balon) {
+    // Mata bergeser per satu kotak penuh supaya tetap terasa pixel.
+    const lirik = (e: PointerEvent) => {
+      const k = wadah.getBoundingClientRect();
+      if (k.bottom < 0) return;
+      const arah = (jarak: number, batas: number) => (Math.abs(jarak) < batas ? 0 : Math.sign(jarak));
+      const x = arah(e.clientX - (k.left + k.width * 0.37), k.width * 0.12);
+      const y = arah(e.clientY - (k.top + k.height * 0.42), k.height * 0.12);
+      mata.setAttribute('transform', `translate(${x} ${y})`);
+    };
+    addEventListener('pointermove', lirik, { passive: true });
+    addEventListener('pointerdown', lirik, { passive: true });
+
+    const balasan: string[] = JSON.parse(tombol.dataset.balasan ?? '[]');
+    let ke = 0;
+    let jeda: ReturnType<typeof setTimeout>;
+    tombol.addEventListener('click', () => {
+      clearTimeout(jeda);
+      wadah.classList.remove('senang');
+      void wadah.offsetWidth;
+      balon.textContent = balasan[ke++ % balasan.length];
+      wadah.classList.add('senang');
+      jeda = setTimeout(() => { wadah.classList.remove('senang'); balon.textContent = ''; }, 1800);
+    });
+  }
+</script>
