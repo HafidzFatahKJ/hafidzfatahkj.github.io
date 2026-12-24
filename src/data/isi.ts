@@ -108,7 +108,7 @@ export const isi = {
       instagram: 'Kirim pesan di Instagram',
       github: 'Buka GitHub',
     },
-    kaki: 'Dibuat dengan Astro. Karakter pixel digambar sendiri.',
+    kaki: 'Dibuat dengan Astro. Karakter 3D dibuat sendiri.',
     hilang: { judul: 'Halaman tidak ditemukan', teks: 'Kucingnya sudah mencari, tetapi alamat ini tidak ada.', kembali: 'Kembali ke halaman utama' },
   },
   en: {
@@ -212,7 +212,7 @@ export const isi = {
       instagram: 'Message on Instagram',
       github: 'Open GitHub',
     },
-    kaki: 'Built with Astro. The pixel character is an original drawing.',
+    kaki: 'Built with Astro. The 3D character is an original model.',
     hilang: { judul: 'Page not found', teks: 'The cat looked everywhere, but this address does not exist.', kembali: 'Back to the home page' },
   },
 } as const;

@@ -1,123 +1,153 @@
 ---
-import { peta, tubuh } from '../data/karakter';
+import gelapDiam from '../assets/karakter/gelap-diam.webp?url';
+import gelapGerak from '../assets/karakter/gelap-gerak.webp?url';
+import terangDiam from '../assets/karakter/terang-diam.webp?url';
+import terangGerak from '../assets/karakter/terang-gerak.webp?url';
 
 interface Props { labelKucing: string; balasan: readonly string[] }
 const { labelKucing, balasan } = Astro.props;
-
-type Sel = [x: number, y: number];
-// Gabungkan kotak sewarna yang bersebelahan menjadi satu jalur supaya SVG ringan.
-const jalur = (sel: Sel[]) => {
-  const ada = new Set(sel.map(([x, y]) => `${x},${y}`));
-  let d = '';
-  for (const [x, y] of sel) {
-    if (ada.has(`${x - 1},${y}`)) continue;
-    let n = 1;
-    while (ada.has(`${x + n},${y}`)) n++;
-    d += `M${x} ${y}h${n}v1h-${n}z`;
-  }
-  return d;
-};
-
-const sosok: Record<string, Sel[]> = { k: [], d: [], g: [], m: [], w: [] };
-const badan: Sel[] = [], ekor: Sel[] = [], hidung: Sel[] = [];
-peta.forEach((baris, y) =>
-  [...baris].forEach((kode, x) => {
-    if (kode === '.') return;
-    if (x >= 23 && y >= 12 && y <= 23) {
-      if (kode === 'a') hidung.push([x, y]);
-      else if (x === 31 && y < 22) ekor.push([x, y]);
-      else badan.push([x, y]);
-      return;
-    }
-    const mata = kode === 'w' && (y === 15 || y === 16) && x >= 10 && x <= 16;
-    sosok[mata ? 'k' : kode].push([x, y]);
-  }),
-);
-tubuh.forEach((baris, y) => [...baris].forEach((kode, x) => { if (kode !== '.') sosok[kode].push([x - 5, y + 22]); }));
+const gambar = `--gd:url(${gelapDiam});--gg:url(${gelapGerak});--td:url(${terangDiam});--tg:url(${terangGerak})`;
 ---
 
-<div class="karakter" data-karakter>
-  <svg viewBox="-5 5 37 28" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
-    {Object.entries(sosok).map(([kode, sel]) => <path class={`p-${kode}`} d={jalur(sel)} />)}
-    <g class="mata" data-mata>
-      <path class="p-mata" d="M10 15h2v2h-2zM15 15h2v2h-2z" />
-    </g>
-    <g transform="translate(0 2)">
-    <g class="kucing">
-      <path class="p-kucing" d={jalur(badan)} />
-      <path class="p-mata-kucing buka" d="M24 15h1v1h-1zM28 15h1v1h-1z" />
-      <path class="p-a" d={jalur(hidung)} />
-      <path class="p-kucing ekor" d={jalur(ekor)} />
-      <path class="p-kucing" d="M31 21h1v1h-1z" />
-    </g>
-    <path class="p-a hati" d="M25 6h1v1h-1zM27 6h1v1h-1zM24 7h5v1h-5zM25 8h3v1h-3zM26 9h1v1h-1z" />
-    </g>
-  </svg>
+<div class="karakter" data-karakter style={gambar}>
+  <div class="badan" aria-hidden="true">
+    <div class="diam"></div>
+    <div class="gerak" data-gerak></div>
+  </div>
   <button type="button" class="elus" aria-label={labelKucing} data-elus data-balasan={JSON.stringify(balasan)}></button>
   <p class="balon" role="status" data-balon></p>
 </div>
 
 <style>
-  .karakter { position: relative; line-height: 0; clip-path: inset(-200px -60px 0); }
-  svg { width: 100%; height: auto; overflow: visible; }
-  .p-k { fill: var(--px-wajah); } .p-d { fill: var(--px-bingkai); } .p-g { fill: var(--px-hoodie); }
-  .p-m { fill: var(--px-teduh); } .p-w { fill: var(--px-tepi); } .p-a { fill: var(--aksen); }
-  .p-mata { fill: var(--px-mata); } .p-kucing { fill: var(--px-kucing); } .p-mata-kucing { fill: var(--latar); }
-  .hati { opacity: 0; }
-  .elus { position: absolute; left: 74%; top: 30%; width: 25%; height: 45%; padding: 0; background: none; border: 0; cursor: pointer; }
+  /* Malam memakai kucing putih, siang memakai kucing hitam. Hanya gambar tema yang dipakai yang diunduh. */
+  .karakter { --diam: var(--td); --lembar: var(--tg); position: relative; line-height: 0; clip-path: inset(-200px -60px 0); }
+  @media (prefers-color-scheme: dark) { .karakter { --diam: var(--gd); --lembar: var(--gg); } }
+  :global([data-tema='gelap']) .karakter { --diam: var(--gd); --lembar: var(--gg); }
+  :global([data-tema='terang']) .karakter { --diam: var(--td); --lembar: var(--tg); }
+
+  .badan { position: relative; aspect-ratio: 37 / 28; }
+  .diam, .gerak { position: absolute; inset: 0; background: var(--diam) 0 0 / 100% 100% no-repeat; }
+  /* Lembar 6 x 6 gambar, dipasang oleh skrip setelah selesai diunduh. */
+  .gerak { background-size: 600% 600%; background-image: none; visibility: hidden; }
+  .karakter.siap .gerak { background-image: var(--lembar); }
+  .karakter.bergerak .gerak { visibility: visible; }
+  .karakter.bergerak .diam { visibility: hidden; }
+
+  .elus { position: absolute; left: 63%; top: 10%; width: 28%; height: 53%; padding: 0; background: none; border: 0; cursor: pointer; }
   .balon {
-    position: absolute; right: 0; bottom: 95%; margin: 0; padding: .55em .8em; white-space: nowrap;
+    position: absolute; right: 0; bottom: 94%; margin: 0; padding: .55em .8em; white-space: nowrap;
     font: 400 1.05rem/1.2 var(--huruf-judul); color: var(--latar); background: var(--tinta);
     clip-path: var(--takik); visibility: hidden;
   }
   .karakter.senang .balon { visibility: visible; }
-  .karakter.senang .buka { transform: translateY(.35px) scaleY(.3); transform-box: fill-box; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .mata .p-mata { animation: kedip 5.5s steps(1) infinite; transform-box: fill-box; transform-origin: center; }
-    :global(html:not([data-kembali])) svg { animation: bangun .7s steps(9) both; }
-    :global(html:not([data-kembali])) .kucing { animation: naik .35s .75s steps(4) both; }
-    .ekor { animation: ekor 3.2s steps(1) infinite; }
-    :global(html) .karakter.senang .kucing { animation: lompat .45s steps(1); }
-    .karakter.senang .hati { animation: hati 1.2s steps(1); }
+    :global(html:not([data-kembali])) .badan { animation: bangun .9s cubic-bezier(.2, 1.15, .4, 1) both; }
   }
   @keyframes bangun { from { transform: translateY(100%); } }
-  @keyframes naik { from { transform: translate(9px, -16px); opacity: 0; } 25% { opacity: 1; } }
-  @keyframes kedip { 0%, 100% { transform: none; } 96% { transform: scaleY(.25); } 98.5% { transform: none; } }
-  @keyframes ekor { 0%, 100% { transform: none; } 55% { transform: translateX(1px); } 70% { transform: none; } 80% { transform: translateX(1px); } 92% { transform: none; } }
-  @keyframes lompat { 0% { transform: translateY(-1px); } 25% { transform: translateY(-2px); } 65% { transform: translateY(-1px); } 90% { transform: none; } }
-  @keyframes hati { 0% { opacity: 1; transform: translateY(2px); } 25% { opacity: 1; transform: translateY(1px); } 50% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 </style>
 
 <script>
   const wadah = document.querySelector<HTMLElement>('[data-karakter]');
-  const mata = wadah?.querySelector<SVGGElement>('[data-mata]');
+  const lapis = wadah?.querySelector<HTMLElement>('[data-gerak]');
   const tombol = wadah?.querySelector<HTMLButtonElement>('[data-elus]');
   const balon = wadah?.querySelector<HTMLElement>('[data-balon]');
 
-  if (wadah && mata && tombol && balon) {
-    // Mata bergeser per satu kotak penuh supaya tetap terasa pixel.
+  if (wadah && lapis && tombol && balon) {
+    // Isi lembar: 0-26 = 9 arah mendatar x 3 arah tegak, 27 = berkedip, 28-31 = senang, 32-35 = ekor.
+    const DEPAN = 13, KEDIP = 27, SENANG = [28, 29, 30, 31], EKOR = [32, 33, 34, 35, 34, 33, 32];
+    const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+    let kolom = 4, baris = 1, tujuKolom = 4, tujuBaris = 1, sibuk = false, jam = 0;
+
+    const tampil = (n: number) => {
+      lapis.style.backgroundPosition = `${(n % 6) * 20}% ${Math.floor(n / 6) * 20}%`;
+      wadah.classList.toggle('bergerak', n !== DEPAN && wadah.classList.contains('siap'));
+    };
+    const arah = () => baris * 9 + kolom;
+
+    // Kepala menoleh lewat gambar di antaranya, satu langkah tiap 40 ms, supaya geraknya halus.
+    const langkah = () => {
+      jam = 0;
+      if (sibuk) return;
+      if (tenang.matches) { kolom = tujuKolom; baris = tujuBaris; }
+      const jauh = Math.abs(tujuKolom - kolom);
+      kolom += Math.sign(tujuKolom - kolom) * (jauh > 4 ? 2 : 1);
+      if (jauh < 4) baris += Math.sign(tujuBaris - baris);
+      tampil(arah());
+      if (kolom !== tujuKolom || baris !== tujuBaris) jam = window.setTimeout(langkah, 40);
+    };
+    const tuju = (k: number, b: number) => {
+      tujuKolom = k; tujuBaris = b;
+      if (!jam && !sibuk && (k !== kolom || b !== baris)) langkah();
+    };
+
+    let diam = 0;
     const lirik = (e: PointerEvent) => {
       const k = wadah.getBoundingClientRect();
       if (k.bottom < 0) return;
-      const arah = (jarak: number, batas: number) => (Math.abs(jarak) < batas ? 0 : Math.sign(jarak));
-      const x = arah(e.clientX - (k.left + k.width * 0.37), k.width * 0.12);
-      const y = arah(e.clientY - (k.top + k.height * 0.42), k.height * 0.12);
-      mata.setAttribute('transform', `translate(${x} ${y})`);
+      const batas = (n: number) => Math.max(-1, Math.min(1, n));
+      const x = batas((e.clientX - (k.left + k.width * .42)) / Math.max(260, innerWidth * .4));
+      const y = batas((e.clientY - (k.top + k.height * .4)) / Math.max(180, k.height * .6));
+      tuju(Math.round(x * 4) + 4, Math.abs(y) < .4 ? 1 : y < 0 ? 0 : 2);
+      clearTimeout(diam);
+      diam = window.setTimeout(() => tuju(4, 1), 5000);
     };
     addEventListener('pointermove', lirik, { passive: true });
     addEventListener('pointerdown', lirik, { passive: true });
+
+    const putar = (urutan: number[], jeda: number, usai: () => void) => {
+      sibuk = true;
+      let i = 0;
+      const maju = () => {
+        if (i < urutan.length) { tampil(urutan[i++]); jam = window.setTimeout(maju, jeda); }
+        else { jam = 0; usai(); }
+      };
+      clearTimeout(jam);
+      maju();
+    };
+    const selesai = () => { sibuk = false; langkah(); };
+
+    // Selagi menghadap depan: berkedip, dan sesekali ekor kucing bergoyang.
+    let giliran = 0;
+    setInterval(() => {
+      if (sibuk || jam || tenang.matches || document.hidden || arah() !== DEPAN || !wadah.classList.contains('siap')) return;
+      if (++giliran % 3) putar([KEDIP], 120, selesai);
+      else putar(EKOR, 130, selesai);
+    }, 2600);
 
     const balasan: string[] = JSON.parse(tombol.dataset.balasan ?? '[]');
     let ke = 0;
     let jeda: ReturnType<typeof setTimeout>;
     tombol.addEventListener('click', () => {
       clearTimeout(jeda);
-      wadah.classList.remove('senang');
-      void wadah.offsetWidth;
       balon.textContent = balasan[ke++ % balasan.length];
       wadah.classList.add('senang');
-      jeda = setTimeout(() => { wadah.classList.remove('senang'); balon.textContent = ''; }, 1800);
+      putar(tenang.matches ? [31] : SENANG, 95, () => {
+        jeda = setTimeout(() => {
+          wadah.classList.remove('senang');
+          balon.textContent = '';
+          kolom = 7; baris = 1; // kepala sedang menoleh ke kucing, kembali dari sana
+          selesai();
+        }, 1500);
+      });
     });
+
+    // Lembar gerak diunduh setelah halaman selesai dimuat, dan sekali lagi saat tema berganti.
+    let muatan = '';
+    const muat = async () => {
+      const alamat = getComputedStyle(wadah).getPropertyValue('--lembar').trim().replace(/^url\(["']?|["']?\)$/g, '');
+      if (!alamat || alamat === muatan) return;
+      muatan = alamat;
+      wadah.classList.remove('siap', 'bergerak');
+      const g = new Image();
+      g.src = alamat;
+      try { await g.decode(); } catch { return; }
+      if (muatan !== alamat) return;
+      wadah.classList.add('siap');
+      if (!sibuk) tampil(arah());
+    };
+    if (document.readyState === 'complete') muat();
+    else addEventListener('load', () => muat());
+    new MutationObserver(muat).observe(document.documentElement, { attributeFilter: ['data-tema', 'data-mode'] });
   }
 </script>

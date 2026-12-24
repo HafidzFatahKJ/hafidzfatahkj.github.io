@@ -6,15 +6,6 @@
   --garis: light-dark(#c3cbc1, #2a2a31);
   --aksen: light-dark(#2f6140, #8fb896);
 
-  /* Karakter: malam memakai kucing putih, siang memakai kucing hitam. */
-  --px-wajah: light-dark(#17181c, #050507);
-  --px-bingkai: light-dark(#7f8a80, #2a2a31);
-  --px-hoodie: light-dark(#a9b5a9, #4a4a52);
-  --px-teduh: light-dark(#5b645c, #969492);
-  --px-tepi: light-dark(#17181c, #ece8de);
-  --px-mata: #ece8de;
-  --px-kucing: light-dark(#17181c, #ece8de);
-
   --huruf-judul: 'Pixelify Sans', system-ui, sans-serif;
   --lebar: 1200px;
   --tepi: clamp(1.15rem, 4vw, 2.5rem);
