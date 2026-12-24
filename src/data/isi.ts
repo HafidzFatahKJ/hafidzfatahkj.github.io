@@ -1,6 +1,7 @@
 export type Bahasa = 'id' | 'en';
 
 export const akun = {
+  email: 'hafidzfatahkamaluddinjabbar@gmail.com',
   github: 'https://github.com/HafidzFatahKJ',
   instagram: 'https://www.instagram.com/zyhapis',
 };
@@ -135,11 +136,14 @@ export const isi = {
     },
     kontak: {
       judul: 'Punya lowongan, project, atau ide?',
-      teks: 'Saya terbuka untuk kerja, magang, dan project lepas. Kirim pesan lewat Instagram, atau lihat semua kode saya di GitHub.',
-      instagram: 'Kirim pesan di Instagram',
-      github: 'Buka GitHub',
+      teks: 'Saya terbuka untuk kerja, magang, dan project lepas. Kirim email ke alamat ini, atau sapa saya di Instagram.',
+      email: 'Kirim email',
+      salin: 'Salin alamat',
+      tersalin: 'Tersalin',
+      instagram: 'Instagram',
+      github: 'GitHub',
     },
-    kaki: 'Dibuat dengan Astro. Karakter 3D dibuat sendiri.',
+    kaki: '© 2026 Hafidz Fatah',
     hilang: { judul: 'Halaman tidak ditemukan', teks: 'Kucingnya sudah mencari, tetapi alamat ini tidak ada.', kembali: 'Kembali ke halaman utama' },
   },
   en: {
@@ -247,11 +251,14 @@ export const isi = {
     },
     kontak: {
       judul: 'Have a job, a project or an idea?',
-      teks: 'I am open to jobs, internships and freelance work. Message me on Instagram, or browse all my code on GitHub.',
-      instagram: 'Message on Instagram',
-      github: 'Open GitHub',
+      teks: 'I am open to jobs, internships and freelance work. Email me at this address, or say hi on Instagram.',
+      email: 'Send email',
+      salin: 'Copy address',
+      tersalin: 'Copied',
+      instagram: 'Instagram',
+      github: 'GitHub',
     },
-    kaki: 'Built with Astro. The 3D character is an original model.',
+    kaki: '© 2026 Hafidz Fatah',
     hilang: { judul: 'Page not found', teks: 'The cat looked everywhere, but this address does not exist.', kembali: 'Back to the home page' },
   },
 } as const;

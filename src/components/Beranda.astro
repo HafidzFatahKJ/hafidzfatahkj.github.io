@@ -92,8 +92,13 @@ const benda: Record<string, ImageMetadata> = { aksaralens: bAksaralens, istiqoma
       <h2>{t.kontak.judul}</h2>
       <div>
         <p>{t.kontak.teks}</p>
+        <p class="alamat">
+          <a href={`mailto:${akun.email}`}>{akun.email.split('@')[0]}<wbr />@{akun.email.split('@')[1]}</a>
+          <button type="button" data-salin={akun.email} data-tersalin={t.kontak.tersalin} aria-live="polite" hidden>{t.kontak.salin}</button>
+        </p>
         <div class="aksi">
-          <a class="tombol" href={akun.instagram}>{t.kontak.instagram}</a>
+          <a class="tombol" href={`mailto:${akun.email}`}>{t.kontak.email}</a>
+          <a class="tombol garis" href={akun.instagram}>{t.kontak.instagram}</a>
           <a class="tombol garis" href={akun.github}>{t.kontak.github}</a>
         </div>
       </div>
@@ -105,6 +110,26 @@ const benda: Record<string, ImageMetadata> = { aksaralens: bAksaralens, istiqoma
   </footer>
   <Lihat tutup={t.project.tutup} sebelum={t.project.sebelum} sesudah={t.project.sesudah} />
 </Dasar>
+
+<script>
+  // Salin alamat email, untuk perangkat tanpa aplikasi email.
+  const salin = document.querySelector<HTMLButtonElement>('[data-salin]');
+  if (salin && navigator.clipboard) {
+    const asli = salin.textContent;
+    let jeda = 0;
+    salin.hidden = false;
+    salin.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(salin.dataset.salin!); } catch {
+        // Browser menolak: sorot alamatnya supaya bisa disalin sendiri.
+        getSelection()?.selectAllChildren(salin.previousElementSibling!);
+        return;
+      }
+      salin.textContent = salin.dataset.tersalin!;
+      clearTimeout(jeda);
+      jeda = window.setTimeout(() => { salin.textContent = asli; }, 2000);
+    });
+  }
+</script>
 
 <style>
   section { max-width: var(--lebar); margin: auto; padding-inline: var(--tepi); }
@@ -159,6 +184,10 @@ const benda: Record<string, ImageMetadata> = { aksaralens: bAksaralens, istiqoma
   .kontak { padding-bottom: clamp(3rem, 6vw, 4.5rem); }
   .kontak h2 { max-width: 13em; margin-bottom: 1.25rem; }
   .kontak p { max-width: 36em; margin: 0 0 1.5rem; }
+  .kontak .alamat { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+  .alamat a { font-weight: 600; font-size: clamp(.95rem, 4.1vw, 1.25rem); overflow-wrap: anywhere; }
+  .alamat button { padding: .6rem 0; min-width: 6.5em; text-align: left; font: inherit; color: var(--halus); background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+  .alamat button:hover { color: var(--tinta); }
   .aksi { display: flex; flex-wrap: wrap; gap: .75rem; }
 
   /* Halaman ditutup di meja yang sama, tempat kucingnya duduk. */
