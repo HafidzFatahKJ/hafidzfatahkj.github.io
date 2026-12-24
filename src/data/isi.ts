@@ -4,6 +4,29 @@ export const akun = {
   github: 'https://github.com/HafidzFatahKJ',
   instagram: 'https://www.instagram.com/zyhapis',
 };
+/** Project yang memakai tiap keahlian, dicocokkan dengan kode di repo masing-masing. */
+export const dipakai: Record<string, string[]> = {
+  Vue: ['hariku', 'rihlah-quest', 'data-penjualan'],
+  React: ['aksaralens'],
+  TypeScript: ['aksaralens'],
+  'Tailwind CSS': ['hariku', 'jam-digital'],
+  'Alpine.js': ['jam-digital'],
+  'Chart.js': ['data-penjualan'],
+  Laravel: ['hariku', 'rihlah-quest'],
+  PHP: ['hariku', 'rihlah-quest'],
+  MySQL: ['hariku', 'rihlah-quest'],
+  FastAPI: ['aksaralens'],
+  Python: ['aksaralens'],
+  Flutter: ['istiqomah'],
+  Dart: ['istiqomah'],
+  Kotlin: ['istiqomah'],
+  PyTorch: ['aksaralens'],
+  OpenCV: ['aksaralens'],
+  ESP32: ['jam-digital'],
+  'C++': ['jam-digital'],
+  PlatformIO: ['jam-digital'],
+};
+
 const repo = (nama: string) => `${akun.github}/${nama}`;
 
 export const isi = {
@@ -20,6 +43,9 @@ export const isi = {
       kalimat: 'Saya membuat aplikasi web, Android, desktop, dan perangkat kecil berbasis ESP32.',
       lihat: 'Lihat project',
       hubungi: 'Hubungi saya',
+      petunjuk: 'Benda di kamar ini bisa dibuka. Pilih satu untuk melihat projectnya, atau elus kucingnya.',
+      benda: 'Benda di kamar',
+      laptop: 'Semua kode di GitHub',
     },
     kucing: { label: 'Elus kucing', balasan: ['Meong.', 'Purr...', 'Lagi.', 'Sudah, ngoding lagi.'] },
     project: {
@@ -28,6 +54,10 @@ export const isi = {
       kodeUntuk: 'Lihat kode {nama} di GitHub',
       lainnya: 'Project lainnya',
       pilih: 'Pilih tampilan {nama}',
+      perbesar: 'Perbesar gambar {nama}',
+      tutup: 'Tutup',
+      sebelum: 'Gambar sebelumnya',
+      sesudah: 'Gambar berikutnya',
     },
     utama: [
       {
@@ -92,15 +122,16 @@ export const isi = {
     ],
     keahlian: {
       judul: 'Keahlian',
-      pengantar: 'Setiap keahlian sudah dipakai di project. Pilih nama project untuk melihatnya.',
+      pengantar: 'Pilih satu keahlian untuk melihat project yang memakainya.',
+      hasil: '{alat} dipakai di {project}.',
+      rak: 'Buka project dari rak',
       daftar: [
-        ['Web', 'Vue, React, TypeScript, Tailwind CSS', ['aksaralens', 'hariku', 'rihlah-quest']],
-        ['Backend dan data', 'Laravel, FastAPI, PHP, Python, MySQL', ['aksaralens', 'hariku', 'rihlah-quest']],
-        ['Android', 'Flutter, Dart, Kotlin', ['istiqomah']],
-        ['Pengenalan gambar', 'PyTorch, OpenCV', ['aksaralens']],
-        ['Perangkat', 'ESP32, C++, PlatformIO', ['jam-digital']],
+        ['Web', ['Vue', 'React', 'TypeScript', 'Tailwind CSS', 'Alpine.js', 'Chart.js']],
+        ['Backend dan data', ['Laravel', 'PHP', 'MySQL', 'FastAPI', 'Python']],
+        ['Android', ['Flutter', 'Dart', 'Kotlin']],
+        ['Pengenalan gambar', ['PyTorch', 'OpenCV']],
+        ['Perangkat', ['ESP32', 'C++', 'PlatformIO']],
       ],
-      dipakai: 'Dipakai di',
     },
     kontak: {
       judul: 'Punya lowongan, project, atau ide?',
@@ -124,6 +155,9 @@ export const isi = {
       kalimat: 'I build web, Android and desktop apps, plus small devices based on the ESP32.',
       lihat: 'See projects',
       hubungi: 'Contact me',
+      petunjuk: 'You can open the things in this room. Pick one to see the project behind it, or pet the cat.',
+      benda: 'Things in the room',
+      laptop: 'All my code on GitHub',
     },
     kucing: { label: 'Pet the cat', balasan: ['Meow.', 'Purr...', 'Again.', 'Okay, back to coding.'] },
     project: {
@@ -132,6 +166,10 @@ export const isi = {
       kodeUntuk: 'View code for {nama} on GitHub',
       lainnya: 'More projects',
       pilih: 'Choose a view of {nama}',
+      perbesar: 'Enlarge {nama} images',
+      tutup: 'Close',
+      sebelum: 'Previous image',
+      sesudah: 'Next image',
     },
     utama: [
       {
@@ -196,15 +234,16 @@ export const isi = {
     ],
     keahlian: {
       judul: 'Skills',
-      pengantar: 'Every skill has been used in a project. Pick a project name to see it.',
+      pengantar: 'Pick a skill to see which projects use it.',
+      hasil: '{alat} is used in {project}.',
+      rak: 'Open a project from the shelf',
       daftar: [
-        ['Web', 'Vue, React, TypeScript, Tailwind CSS', ['aksaralens', 'hariku', 'rihlah-quest']],
-        ['Backend and data', 'Laravel, FastAPI, PHP, Python, MySQL', ['aksaralens', 'hariku', 'rihlah-quest']],
-        ['Android', 'Flutter, Dart, Kotlin', ['istiqomah']],
-        ['Image recognition', 'PyTorch, OpenCV', ['aksaralens']],
-        ['Devices', 'ESP32, C++, PlatformIO', ['jam-digital']],
+        ['Web', ['Vue', 'React', 'TypeScript', 'Tailwind CSS', 'Alpine.js', 'Chart.js']],
+        ['Backend and data', ['Laravel', 'PHP', 'MySQL', 'FastAPI', 'Python']],
+        ['Android', ['Flutter', 'Dart', 'Kotlin']],
+        ['Image recognition', ['PyTorch', 'OpenCV']],
+        ['Devices', ['ESP32', 'C++', 'PlatformIO']],
       ],
-      dipakai: 'Used in',
     },
     kontak: {
       judul: 'Have a job, a project or an idea?',

@@ -1,0 +1,97 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { dipakai, isi, type Bahasa } from '../data/isi';
+
+interface Props { bahasa: Bahasa; benda: Record<string, ImageMetadata> }
+const { bahasa, benda } = Astro.props;
+const t = isi[bahasa].keahlian;
+const project = [...isi[bahasa].utama, ...isi[bahasa].ringkas];
+---
+
+<div class="keahlian" data-keahlian data-hasil={t.hasil} data-dan={bahasa === 'id' ? 'id' : 'en'}>
+  <dl>
+    {t.daftar.map(([bidang, alat]) => (
+      <div>
+        <dt>{bidang}</dt>
+        <dd>{alat.map((a) => <button type="button" aria-pressed="false" data-alat={a} data-project={dipakai[a].join(' ')}>{a}</button>)}</dd>
+      </div>
+    ))}
+  </dl>
+  <div class="samping">
+    <ul class="rak" aria-label={t.rak}>
+      {project.map((p) => (
+        <li data-benda={p.id}>
+          <a href={`#${p.id}`}>
+            <Image src={benda[p.id]} alt="" width={200} loading="lazy" />
+            <span>{p.nama}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p role="status" data-status></p>
+  </div>
+</div>
+
+<style>
+  .keahlian { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 6vw, 5.5rem); align-items: start; }
+  dl { margin: 0; display: grid; gap: 1.6rem; }
+  dt { font: 400 1.45rem/1.2 var(--huruf-judul); margin-bottom: .5rem; }
+  dd { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+  button { min-height: 44px; padding: 0 .95rem; font: inherit; font-weight: 550; color: var(--tinta); background: var(--garis); border: 0; clip-path: var(--takik); --s: 4px; cursor: pointer; }
+  button:hover { background: color-mix(in srgb, var(--garis), var(--aksen) 30%); }
+  button[aria-pressed='true'] { background: var(--aksen); color: var(--latar); }
+  button:focus-visible { outline: none; box-shadow: inset 0 0 0 4px var(--tinta); }
+
+  .samping { position: sticky; top: calc(var(--kepala) + 1.5rem); }
+  .rak { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 1.1rem; }
+  .rak a { display: flex; flex-direction: column; align-items: center; height: 100%; text-decoration: none; text-align: center; }
+  /* Tiap benda berdiri di papan rak. */
+  .rak :global(img) { width: 100%; height: 118px; object-fit: contain; object-position: bottom; padding-inline: 14%; }
+  .rak a::before { content: ''; order: 1; width: 100%; height: 10px; background: var(--kayu); }
+  .rak span { order: 2; padding: .4rem .2rem; font-weight: 550; line-height: 1.25; font-size: 1rem; }
+  .rak a:hover span { color: var(--aksen); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+  .redup a { color: var(--halus); }
+  .redup :global(img) { filter: grayscale(1) opacity(.35); }
+  .terpilih span { color: var(--aksen); }
+  p { min-height: 3.2em; margin: .8rem 0 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .terpilih :global(img) { animation: lompat .36s steps(6); }
+  }
+  @keyframes lompat { 40% { object-position: 50% 0; } }
+  @media (max-width: 860px) {
+    .keahlian { grid-template-columns: 1fr; }
+    /* Di HP rak ditaruh lebih dulu dan tetap terlihat selagi memilih. */
+    .samping { order: -1; top: var(--kepala); z-index: 2; background: var(--latar); padding-block: .75rem; }
+    .rak { grid-template-columns: repeat(6, 1fr); }
+    .rak :global(img) { height: clamp(48px, 13vw, 100px); padding-inline: 8%; }
+    .rak a::before { height: 6px; }
+    .rak span { font-size: .75rem; padding-inline: 0; }
+    p { min-height: 3.2em; margin-top: .3rem; }
+  }
+  @media (max-width: 620px) { .rak span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .rak a { min-height: 54px; } }
+</style>
+
+<script>
+  const wadah = document.querySelector<HTMLElement>('[data-keahlian]');
+  if (wadah) {
+    const tombol = [...wadah.querySelectorAll<HTMLButtonElement>('[data-alat]')];
+    const benda = [...wadah.querySelectorAll<HTMLElement>('[data-benda]')];
+    const status = wadah.querySelector<HTMLElement>('[data-status]')!;
+    const gabung = new Intl.ListFormat(wadah.dataset.dan, { type: 'conjunction' });
+    let kini = '';
+    tombol.forEach((t) => t.addEventListener('click', () => {
+      kini = kini === t.dataset.alat ? '' : t.dataset.alat!;
+      const cocok = kini ? t.dataset.project!.split(' ') : [];
+      tombol.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.alat === kini)));
+      benda.forEach((b) => {
+        const ada = cocok.includes(b.dataset.benda!);
+        b.classList.toggle('terpilih', ada);
+        b.classList.toggle('redup', !!kini && !ada);
+      });
+      const nama = benda.filter((b) => cocok.includes(b.dataset.benda!)).map((b) => b.querySelector('span')!.textContent!);
+      status.textContent = kini ? wadah.dataset.hasil!.replace('{alat}', kini).replace('{project}', gabung.format(nama)) : '';
+    }));
+  }
+</script>

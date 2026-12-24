@@ -17,12 +17,21 @@ const data = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'WebSite',
+      '@id': `${penuh('/')}#situs`,
+      url: penuh('/'),
+      name: 'Hafidz Fatah',
+      inLanguage: ['id', 'en'],
+      publisher: { '@id': `${penuh('/')}#orang` },
+    },
+    {
       '@type': 'ProfilePage',
       '@id': `${kanonik}#halaman`,
       url: kanonik,
       name: t.judul,
       description: t.deskripsi,
       inLanguage: bahasa,
+      isPartOf: { '@id': `${penuh('/')}#situs` },
       mainEntity: { '@id': `${penuh('/')}#orang` },
     },
     {
@@ -49,12 +58,12 @@ const data = {
 <html lang={bahasa}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{judul ?? t.judul}</title>
     <meta name="description" content={t.deskripsi} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#e3e8e1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e0e11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#edf3e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18222f" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/ikon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/karakter.png" />
     <link rel="preload" href={hurufJudul} as="font" type="font/woff2" crossorigin />

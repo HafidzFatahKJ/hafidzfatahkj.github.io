@@ -6,7 +6,9 @@ Website CV dalam bahasa Indonesia dan Inggris: <https://hafidzfatahkj.github.io>
 
 ## Teknologi
 
-Astro dan TypeScript, tanpa framework antarmuka. Karakter 3D dipotret lebih dulu menjadi 36 gambar di `src/assets/karakter/`, lalu dirangkai saat kepala menoleh mengikuti kursor.
+Astro dan TypeScript, tanpa framework antarmuka.
+
+Kamar di halaman pembuka dipotret dari model 3D, jadi HP pengunjung hanya memuat gambar. Ada empat potret di `src/assets/kamar/`: layar lebar dan tegak, siang dan malam. Gerak tokoh dan kucing memakai lembar 42 gambar yang baru diunduh setelah halaman selesai dimuat. Benda di kamar adalah tautan HTML biasa, sehingga tetap bisa dibuka lewat keyboard dan tanpa JavaScript.
 
 ## Menjalankan
 
@@ -20,6 +22,8 @@ npm run dev
 | Yang diubah | Berkas |
 |---|---|
 | Teks kedua bahasa dan tautan | `src/data/isi.ts` |
+| Project yang memakai tiap keahlian | `dipakai` di `src/data/isi.ts` |
+| Letak benda di kamar | `src/data/kamar.ts` |
 | Warna dan huruf | `src/styles/dasar.css` |
 | Gambar project | `src/assets/` |
 

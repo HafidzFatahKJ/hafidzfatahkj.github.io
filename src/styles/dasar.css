@@ -1,14 +1,20 @@
 :root {
   color-scheme: light dark;
-  --latar: light-dark(#e3e8e1, #0e0e11);
+  --latar: light-dark(#edf3e8, #18222f);
   --tinta: light-dark(#17181c, #ece8de);
-  --halus: light-dark(#4c534d, #a5a29d);
-  --garis: light-dark(#c3cbc1, #2a2a31);
-  --aksen: light-dark(#2f6140, #8fb896);
+  --halus: light-dark(#4a5449, #a9b4bf);
+  --garis: light-dark(#cfdcc8, #2b3a4d);
+  --aksen: light-dark(#2b6040, #9fd0a6);
+  --dinding: light-dark(#a6c69e, #33496a);
+  --kayu: light-dark(#e49f59, #7a5a48);
+  --sorot: light-dark(#17181c, #fff6df);
 
   --huruf-judul: 'Pixelify Sans', system-ui, sans-serif;
   --lebar: 1200px;
   --tepi: clamp(1.15rem, 4vw, 2.5rem);
+  --tepi-lebar: clamp(1.15rem, 4vw, 4.5rem);
+  --kepala: 58px;
+  --bilah: 0px;
   --s: 6px;
   --takik: polygon(
     var(--s) 0, calc(100% - var(--s)) 0, calc(100% - var(--s)) var(--s), 100% var(--s),
@@ -20,8 +26,12 @@
 [data-tema='terang'] { color-scheme: light; }
 
 *, ::before, ::after { box-sizing: border-box; }
-html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
-@media (max-width: 620px) { html { scroll-padding-top: 6.5rem; } }
+html { scroll-padding-top: calc(var(--kepala) + 1.25rem); -webkit-text-size-adjust: 100%; }
+/* Di HP menu pindah ke bawah layar supaya mudah dijangkau jempol. */
+@media (max-width: 620px) {
+  :root { --kepala: 52px; --bilah: calc(54px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: var(--bilah); }
+}
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { margin: 0; background: var(--latar); color: var(--tinta); font: 400 1.0625rem/1.6 'Plus Jakarta Sans Variable', system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, h4, dt, .nama { font-variant-ligatures: none !important; } /* "fi" menyatu sulit dibaca */
@@ -49,7 +59,7 @@ a { color: inherit; }
 .lompat { position: absolute; left: 1rem; top: -5rem; z-index: 20; padding: .7rem 1rem; background: var(--tinta); color: var(--latar); }
 .lompat:focus { top: .6rem; }
 
-@media print { .kepala, .karakter, .lompat { display: none !important; } }
+@media print { .kepala, .karakter, .kamar .adegan, .petunjuk, .lompat { display: none !important; } }
 
 /* Transisi khas: gambar baru muncul kotak demi kotak. Dipakai untuk ganti mode, ganti bahasa, dan galeri. */
 :root { --pudar: url('/pudar-lebar.svg'); }

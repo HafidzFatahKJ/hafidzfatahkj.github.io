@@ -26,7 +26,7 @@ const t = isi[Astro.props.bahasa];
 
 <style>
   .kepala { position: sticky; top: 0; z-index: 10; background: var(--latar); border-bottom: 2px solid var(--garis); }
-  .isi { display: flex; align-items: center; gap: 1.5rem; max-width: var(--lebar); margin: auto; padding: .4rem var(--tepi); }
+  .isi { display: flex; align-items: center; gap: 1.5rem; height: calc(var(--kepala) - 2px); padding: 0 var(--tepi-lebar); }
   .nama { font: 400 1.35rem/1 var(--huruf-judul); }
   nav { display: flex; gap: .25rem; margin-left: auto; }
   .alat { display: flex; align-items: center; }
@@ -43,39 +43,17 @@ const t = isi[Astro.props.bahasa];
   svg { fill: currentColor; }
   :global([data-mode='gelap']) .bulan, :global([data-mode='terang']) .matahari { display: none; }
   @media (max-width: 620px) {
-    .isi { flex-wrap: wrap; gap: 0 .5rem; padding-block: .2rem; }
     .alat { margin-left: auto; }
-    nav { order: 3; width: 100%; margin: 0 -.75rem; }
+    nav { position: fixed; inset: auto 0 0; z-index: 10; height: var(--bilah); padding-bottom: env(safe-area-inset-bottom); gap: 0; background: var(--latar); border-top: 2px solid var(--garis); }
+    nav a { flex: 1; min-height: 52px; }
+    nav a::after { inset: 0 1.25rem auto; }
   }
 </style>
 
 <script>
-  const akar = document.documentElement;
-  const tombol = document.querySelector<HTMLButtonElement>('[data-tema-tombol]');
-  const gelapSistem = matchMedia('(prefers-color-scheme: dark)');
+  import { gantiMode, terapkan } from '../skrip/tema';
 
-  const terapkan = () => {
-    const mode = akar.dataset.tema ?? (gelapSistem.matches ? 'gelap' : 'terang');
-    akar.dataset.mode = mode;
-    if (tombol) {
-      tombol.hidden = false;
-      tombol.setAttribute('aria-label', (mode === 'gelap' ? tombol.dataset.keTerang : tombol.dataset.keGelap) ?? '');
-    }
-    if (akar.dataset.tema) {
-      const warna = mode === 'gelap' ? '#0e0e11' : '#e3e8e1';
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', warna));
-    }
-  };
-  tombol?.addEventListener('click', () => {
-    const ganti = () => {
-      akar.dataset.tema = akar.dataset.mode === 'gelap' ? 'terang' : 'gelap';
-      try { localStorage.setItem('tema', akar.dataset.tema); } catch {}
-      terapkan();
-    };
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(ganti);
-    else ganti();
-  });
-  gelapSistem.addEventListener('change', terapkan);
+  document.querySelector('[data-tema-tombol]')?.addEventListener('click', gantiMode);
   terapkan();
 
   // Tandai menu bagian yang sedang dibaca.

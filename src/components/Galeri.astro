@@ -6,8 +6,9 @@ interface Props {
   tampilan: readonly (readonly [string, string])[];
   gambar: ImageMetadata[][];
   label: string;
+  perbesar: string;
 }
-const { tampilan, gambar, label } = Astro.props;
+const { tampilan, gambar, label, perbesar } = Astro.props;
 ---
 
 <div class="galeri" data-galeri>
@@ -16,11 +17,14 @@ const { tampilan, gambar, label } = Astro.props;
       <div class:list={['lembar', { aktif: i === 0, jajar: gambar[i].length > 1 }]} data-lembar role="img" aria-label={alt}>
         {gambar[i].map((g) => (
           <Image src={g} alt=""
-            widths={gambar[i].length > 1 ? [202, 404] : [480, 760, Math.min(1200, g.width)]}
-            sizes={gambar[i].length > 1 ? '(max-width: 860px) 30vw, 215px' : '(max-width: 860px) 92vw, 680px'} />
+            widths={gambar[i].length > 1 ? [202, 404] : [...new Set([480, 760, g.width].filter((n) => n <= g.width))]}
+            sizes={gambar[i].length > 1 ? '(max-width: 860px) 28vw, 200px' : '(max-width: 860px) 86vw, 640px'} />
         ))}
       </div>
     ))}
+    <button type="button" class="buka" aria-label={perbesar} data-buka>
+      <svg viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h4v1h-3v3h-1zM6 1h4v4h-1v-3h-3zM1 6h1v3h3v1h-4zM9 6h1v4h-4v-1h3z" /></svg>
+    </button>
   </div>
   <div class="pilihan" role="group" aria-label={label}>
     {tampilan.map(([nama], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pilih>{nama}</button>)}
@@ -28,36 +32,41 @@ const { tampilan, gambar, label } = Astro.props;
 </div>
 
 <style>
-  .layar { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--garis); clip-path: var(--takik); }
-  .lembar { position: absolute; inset: 0; visibility: hidden; }
+  .galeri { container-type: inline-size; }
+  .layar { position: relative; aspect-ratio: 16 / 10; background: var(--panggung); clip-path: var(--takik); }
+  .lembar { position: absolute; inset: 5cqw 5cqw 0; visibility: hidden; background: var(--panggung); }
   .lembar.aktif { visibility: visible; z-index: 1; }
   .lembar.lama { visibility: visible; }
   .lembar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .jajar { display: flex; gap: 2.5%; padding: 4% 4% 0; background: var(--garis); }
+  .jajar { display: flex; gap: 3cqw; padding-inline: 2cqw; }
   .jajar img { flex: 1; min-width: 0; }
 
+  .buka { display: none; position: absolute; inset: 0; z-index: 2; width: 100%; padding: 0; background: none; border: 0; cursor: zoom-in; touch-action: pan-y; }
+  .buka svg { position: absolute; right: 14px; bottom: 14px; box-sizing: content-box; padding: 9px; fill: var(--latar); background: var(--tinta); }
+  .buka:hover svg { background: var(--aksen); }
+  .buka:focus-visible { outline-offset: -8px; outline-color: #17181c; box-shadow: inset 0 0 0 5px #fff6df; }
+
   .pilihan { display: none; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .6rem; }
-  :global([data-js]) .pilihan { display: flex; }
-  button { min-height: 44px; padding: 0; font: inherit; font-weight: 550; color: var(--halus); background: none; border: 0; border-block: 4px solid transparent; cursor: pointer; }
-  button:hover { color: var(--tinta); }
-  button[aria-pressed='true'] { color: var(--tinta); border-bottom-color: var(--aksen); }
+  :global([data-js]) :is(.pilihan) { display: flex; }
+  :global([data-js]) .buka { display: block; }
+  .pilihan button { min-height: 44px; padding: 0; font: inherit; font-weight: 550; color: var(--halus); background: none; border: 0; border-block: 4px solid transparent; cursor: pointer; }
+  .pilihan button:hover { color: var(--tinta); }
+  .pilihan button[aria-pressed='true'] { color: var(--tinta); border-bottom-color: var(--aksen); }
 
   @media (prefers-reduced-motion: no-preference) {
     .lembar.masuk { mask: var(--pudar) 0 0 / 1200% 100% no-repeat; animation: pudar .45s steps(11) both; }
-    @supports (animation-timeline: view()) {
-      .layar { animation: naik linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-    }
   }
-  @keyframes naik { from { transform: translateY(48px); } }
 </style>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-galeri]').forEach((galeri) => {
     const lembar = [...galeri.querySelectorAll<HTMLElement>('[data-lembar]')];
     const tombol = [...galeri.querySelectorAll<HTMLButtonElement>('[data-pilih]')];
+    const buka = galeri.querySelector<HTMLButtonElement>('[data-buka]')!;
     let kini = 0;
-    tombol.forEach((t, i) => t.addEventListener('click', async () => {
-      if (i === kini) return;
+
+    const pergi = async (i: number) => {
+      if (i === kini || !lembar[i]) return;
       const lama = lembar[kini];
       const baru = lembar[i];
       kini = i;
@@ -71,6 +80,28 @@ const { tampilan, gambar, label } = Astro.props;
       const rapikan = () => { if (kini === i) { lama.classList.remove('lama'); baru.classList.remove('masuk'); } };
       if (baru.getAnimations().length) baru.addEventListener('animationend', rapikan, { once: true });
       else rapikan();
-    }));
+    };
+    tombol.forEach((t, i) => t.addEventListener('click', () => pergi(i)));
+
+    // Geser untuk pindah gambar, ketuk untuk memperbesar.
+    let awal: number | null = null, tergeser = false;
+    buka.addEventListener('pointerdown', (e) => { awal = e.clientX; tergeser = false; });
+    buka.addEventListener('pointerup', (e) => {
+      if (awal === null) return;
+      const geser = e.clientX - awal;
+      awal = null;
+      if (Math.abs(geser) < 40) return;
+      tergeser = true;
+      pergi(kini - Math.sign(geser));
+    });
+    buka.addEventListener('pointercancel', () => { awal = null; });
+    buka.addEventListener('keydown', (e) => {
+      const arah = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (arah) { e.preventDefault(); pergi(kini + arah); }
+    });
+    buka.addEventListener('click', (e) => {
+      if (tergeser && e.detail) { tergeser = false; return; }
+      document.dispatchEvent(new CustomEvent('perbesar', { detail: { lembar, kini, nama: tombol.map((t) => t.textContent ?? ''), pergi } }));
+    });
   });
 </script>

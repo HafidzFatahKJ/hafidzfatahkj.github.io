@@ -1,0 +1,71 @@
+---
+// Jendela gambar besar, satu untuk semua galeri.
+interface Props { tutup: string; sebelum: string; sesudah: string }
+const { tutup, sebelum, sesudah } = Astro.props;
+---
+
+<dialog data-lihat aria-labelledby="lihat-nama">
+  <div class="bar">
+    <p id="lihat-nama" aria-live="polite"></p>
+    <button type="button" data-arah="-1" aria-label={sebelum}><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M6 1h2v2h-2v2h-2v1h2v2h2v2h-2v-2h-2v-2h-2v-1h2v-2h2z" /></svg></button>
+    <button type="button" data-arah="1" aria-label={sesudah}><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M3 1h2v2h2v2h2v1h-2v2h-2v2h-2v-2h2v-2h2v-1h-2v-2h-2z" /></svg></button>
+    <button type="button" data-tutup aria-label={tutup}><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M1 1h2v1h1v1h1v1h1v-1h1v-1h1v-1h2v2h-1v1h-1v1h-1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-1h-1v-1h-1v-1h-1z" /></svg></button>
+  </div>
+  <div class="isi" data-isi role="img"></div>
+</dialog>
+
+<style>
+  dialog { width: min(96vw, 1300px); max-width: none; max-height: 96dvh; padding: 0; color: var(--tinta); background: var(--latar); border: 0; clip-path: var(--takik); overflow: hidden; }
+  dialog::backdrop { background: rgb(10 16 24 / .82); }
+  .bar { display: flex; align-items: center; padding: .4rem .4rem .4rem 1.1rem; }
+  p { flex: 1; margin: 0; font: 400 1.35rem/1.1 var(--huruf-judul); }
+  button { display: grid; place-content: center; width: 48px; height: 48px; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:hover { color: var(--aksen); }
+  button:focus-visible { outline-offset: -4px; }
+  button:disabled { opacity: .3; cursor: default; }
+  svg { width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; }
+  .isi { display: flex; justify-content: center; gap: clamp(.5rem, 2vw, 1.5rem); padding: 0 clamp(.5rem, 1.5vw, 1.1rem) clamp(.5rem, 1.5vw, 1.1rem); touch-action: pan-y pinch-zoom; }
+  .isi :global(img) { display: block; flex: 0 1 auto; min-width: 0; max-width: 100%; width: auto; height: auto; max-height: calc(96dvh - 5.5rem); object-fit: contain; }
+</style>
+
+<script>
+  interface Rincian { lembar: HTMLElement[]; kini: number; nama: string[]; pergi: (i: number) => void }
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lihat]');
+  if (dialog) {
+    const isi = dialog.querySelector<HTMLElement>('[data-isi]')!;
+    const nama = dialog.querySelector<HTMLElement>('#lihat-nama')!;
+    const panah = [...dialog.querySelectorAll<HTMLButtonElement>('[data-arah]')];
+    let g: Rincian | undefined;
+
+    const tampil = (i: number) => {
+      if (!g || !g.lembar[i]) return;
+      g.kini = i;
+      g.pergi(i);
+      const gambar = [...g.lembar[i].querySelectorAll('img')].map((asal) => {
+        const b = asal.cloneNode() as HTMLImageElement;
+        b.loading = 'eager';
+        b.sizes = g!.lembar[i].querySelectorAll('img').length > 1 ? '30vw' : '96vw';
+        return b;
+      });
+      isi.replaceChildren(...gambar);
+      isi.setAttribute('aria-label', g.lembar[i].getAttribute('aria-label') ?? '');
+      nama.textContent = g.nama[i];
+      panah.forEach((p) => { p.disabled = !g!.lembar[i + Number(p.dataset.arah)]; });
+    };
+    document.addEventListener('perbesar', (e) => {
+      g = { ...(e as CustomEvent<Rincian>).detail };
+      tampil(g.kini);
+      dialog.showModal();
+    });
+    panah.forEach((p) => p.addEventListener('click', () => tampil(g!.kini + Number(p.dataset.arah))));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') tampil(g!.kini + 1);
+      if (e.key === 'ArrowLeft') tampil(g!.kini - 1);
+    });
+    let awal = 0;
+    isi.addEventListener('pointerdown', (e) => { awal = e.clientX; });
+    isi.addEventListener('pointerup', (e) => { const d = e.clientX - awal; if (e.isPrimary && Math.abs(d) > 40) tampil(g!.kini - Math.sign(d)); });
+    dialog.querySelector('[data-tutup]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  }
+</script>
