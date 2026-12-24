@@ -16,8 +16,9 @@ import tegakMalamGerak from '../assets/kamar/tegak-malam-gerak.webp?url';
 interface Props { bahasa: Bahasa }
 const t = isi[Astro.props.bahasa];
 
-const TEGAK = '(max-aspect-ratio: 4/5)';
-const LEBAR = '(min-aspect-ratio: 4/5)';
+// Tiga bentuk layar: tegak (HP, tablet tegak), hampir persegi (HP lipat terbuka), dan lebar.
+const TEGAK = '(max-aspect-ratio: 9/10)';
+const LEBAR = '(min-aspect-ratio: 9/10)';
 const versi: { layar: string; mode: 'gelap' | 'terang'; gambar: ImageMetadata; lebar: number[] }[] = [
   { layar: TEGAK, mode: 'gelap', gambar: tegakMalam, lebar: [480, 720, 960, 1200] },
   { layar: TEGAK, mode: 'terang', gambar: tegakSiang, lebar: [480, 720, 960, 1200] },
@@ -44,7 +45,7 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
   <div class="adegan" data-adegan>
     <picture>
       {sumber.map((s) => (
-        <source data-layar={s.layar} data-mode={s.mode} media={`${s.layar} and (prefers-color-scheme: ${s.mode === 'gelap' ? 'dark' : 'light'})`} type={s.tipe} srcset={s.srcset} sizes="100vw" />
+        <source data-layar={s.layar} data-mode={s.mode} media={`${s.layar} and (prefers-color-scheme: ${s.mode === 'gelap' ? 'dark' : 'light'})`} type={s.tipe} srcset={s.srcset} sizes={s.layar === LEBAR ? '(max-aspect-ratio: 6/5) 167vw, 100vw' : '100vw'} />
       ))}
       <img src={cadangan.src} alt="" width="2400" height="1350" fetchpriority="high" decoding="async" />
     </picture>
@@ -67,8 +68,12 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
           <span class="saat-siang">{t.tema.keGelap}</span><span class="saat-malam">{t.tema.keTerang}</span>
         </button>
       </li>
+      <li>
+        <button type="button" class="benda polos" style={`${gaya('sosok')};--i:9`} data-sapa data-balasan={JSON.stringify(t.sosok.balasan)}><span>{t.sosok.label}</span></button>
+      </li>
     </ul>
     <p class="balon" role="status" style={gaya('kucing')} data-balon></p>
+    <i class="ketuk" data-ketuk aria-hidden="true"></i>
   </div>
   <div class="kata">
     <h1>Hafidz <br />Fatah</h1>
@@ -79,7 +84,7 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
     </div>
   </div>
 </section>
-<p class="petunjuk">{t.pembuka.petunjuk}</p>
+<p class="petunjuk"><span class="untuk-kursor">{t.pembuka.petunjuk}</span><span class="untuk-jari">{t.pembuka.petunjukJari}</span></p>
 
 <style>
   /* Adegan selalu selebar halaman. Kalau layar pendek, dinding atas dan lantai bawah terpotong sesuai --bawah. */
@@ -100,6 +105,8 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
   .bergerak .pose { visibility: visible; }
 
   .benda, .angka, .balon { position: absolute; left: var(--lx); top: var(--ly); width: var(--lw); height: var(--lh); }
+  /* Geser mendatar dipakai kamar (tokoh mengikuti jari), geser tegak tetap menggulir halaman. */
+  .adegan { touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; }
   .benda { padding: 0; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
   .benda[hidden] { display: none; }
   /* Siku di keempat sudut, muncul saat benda ditunjuk. */
@@ -118,15 +125,26 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
     font: 400 1.1rem/1.15 var(--huruf-judul); font-variant-ligatures: none; color: var(--latar); background: var(--tinta); clip-path: var(--takik); opacity: 0; pointer-events: none;
   }
   .benda:focus-visible { outline: none; }
-  .benda:is(:hover, :focus-visible) { z-index: 3; }
-  .benda:is(:hover, :focus-visible)::before, .benda:is(:hover, :focus-visible) span { opacity: 1; }
-  .benda:is(:hover, :focus-visible)::after { opacity: 0; }
-  @media (hover: none) { .benda:hover:not(:focus-visible) span { opacity: 0; } }
+  .benda:is(:focus-visible, .dipilih) { z-index: 3; }
+  .benda:is(:focus-visible, .dipilih, :active)::before, .benda:is(:focus-visible, .dipilih) span { opacity: 1; }
+  .benda:is(:focus-visible, .dipilih)::after, .polos::after { opacity: 0; }
+  /* Sebagian HP Samsung mengaku bisa hover, jadi jenis penunjuknya ikut diperiksa. */
+  @media (hover: hover) and (pointer: fine) {
+    .benda:hover { z-index: 3; }
+    .benda:hover::before, .benda:hover span { opacity: 1; }
+    .benda:hover::after { opacity: 0; }
+  }
+  [data-elus], .polos { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* Riak kotak di titik yang diketuk jari. */
+  .ketuk { position: absolute; z-index: 5; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 4px solid var(--sorot); clip-path: var(--takik); pointer-events: none; visibility: hidden; }
+  .untuk-jari { display: none; }
+  @media (hover: none), (pointer: coarse) { .untuk-kursor { display: none; } .untuk-jari { display: inline; } }
   :global([data-mode='gelap']) .saat-siang, :global([data-mode='terang']) .saat-malam { display: none; }
 
   .angka { fill: #9fe3f2; pointer-events: none; }
   .balon { left: calc(var(--lx) + var(--lw) + 2%); width: auto; height: auto; margin: 0; padding: .55em .8em; white-space: nowrap; font: 400 1.15rem/1.2 var(--huruf-judul); color: var(--latar); background: var(--tinta); clip-path: var(--takik); visibility: hidden; pointer-events: none; z-index: 4; }
-  .senang .balon { visibility: visible; }
+  .balon:not(:empty) { visibility: visible; }
+  .balon.sosok { left: auto; right: calc(100% - var(--lx) + 1%); }
   .senang [data-elus] :is(span), .senang [data-elus]::before, .senang [data-elus]::after { opacity: 0 !important; }
 
   .kata { position: absolute; left: var(--tepi-lebar); top: 0; width: calc(38.5cqw - var(--tepi-lebar)); height: 74cqh; display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
@@ -138,26 +156,54 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
 
   .petunjuk { margin: 0; padding: 1.1rem var(--tepi-lebar) 0; color: var(--halus); }
 
-  @media (min-aspect-ratio: 4/5) { li:nth-child(4) span { left: auto; right: 0; translate: 0; } }
+  @media (min-aspect-ratio: 9/10) { li:nth-child(4) span { left: auto; right: 0; translate: 0; } }
+
+  /* Hampir persegi: HP lipat yang terbuka. Dinding kosong di kiri dipotong supaya bendanya besar, nama jadi satu baris di atas. */
+  @media (min-aspect-ratio: 901/1000) and (max-aspect-ratio: 6/5) {
+    .kamar { height: max(min(100svh - var(--kepala) - var(--bilah) - 3.5rem, 93.75vw), 70vw); }
+    .adegan { --aw: 166.67cqw; top: 0; bottom: auto; }
+    .kata { width: auto; right: var(--tepi-lebar); height: auto; top: 2.3cqw; }
+    .kata br, .aksi { display: none; }
+    h1 { font-size: 8.4cqw; margin-bottom: .16em; }
+    .kata p { max-width: none; margin: 0; font-size: clamp(.9rem, 2.2cqw, 1.4rem); }
+  }
+
+  @media (min-aspect-ratio: 27/25) and (max-aspect-ratio: 6/5) { .adegan { --aw: 150cqw; } }
 
   /* Layar tegak: nama di dinding atas, meja di bawahnya. */
-  @media (max-aspect-ratio: 4/5) {
-    .kamar { --rasio: 3 / 5; --bawah: .12; height: max(min(100svh - var(--kepala) - var(--bilah), 166.6vw), 147vw); }
+  @media (max-aspect-ratio: 9/10) {
+    .kamar { --rasio: 3 / 5; --bawah: .12; height: max(min(100svh - var(--kepala) - var(--bilah) - 4.5rem, 166.6vw), 150vw); }
     .pose { left: 34.556%; top: 51.733%; width: 65.444%; height: 34.6%; }
     .benda, .angka, .balon { left: var(--tx); top: var(--ty); width: var(--tw); height: var(--th); }
     .balon { left: auto; right: 3%; top: 57.5%; width: auto; height: auto; }
-    .kata { width: auto; right: var(--tepi-lebar); height: auto; top: min(4cqh, 2.75rem); }
-    h1 { font-size: min(21cqw, 9.4cqh); }
-    .kata p { font-size: clamp(1.05rem, 2.6cqw, 1.5rem); }
+    .balon.sosok { right: calc(100% - var(--tx) + 1%); top: 62%; }
+    .kata { width: auto; right: var(--tepi-lebar); height: auto; top: min(3.5cqh, 2.75rem); }
+    h1 { font-size: min(19cqw, 11cqh); margin-bottom: .18em; }
+    .kata p { font-size: clamp(1rem, 2.6cqw, 1.5rem); line-height: 1.45; margin-bottom: 1.1rem; }
     /* Benda di tepi: label digeser supaya tidak keluar layar. */
     li:nth-child(-n + 1) span, li:nth-child(4) span { left: 0; translate: 0; }
     li:nth-child(2) span, li:nth-child(3) span, li:nth-child(6) span { left: auto; right: 0; translate: 0; }
   }
-  @media (max-width: 620px) { .benda::before { inset: -6px; --p: 12px; } li:nth-child(5) .benda::before { inset: -11px -6px; } .benda::after { right: -2px; width: 8px; height: 8px; } }
-  @media (max-width: 620px) and (max-aspect-ratio: 4/5) { .kamar { height: max(min(100svh - var(--kepala) - var(--bilah), 166.6vw), 164vw); } .aksi { display: none; } h1 { font-size: min(19cqw, 11cqh); margin-bottom: .18em; } .kata p { line-height: 1.45; } }
-  @media (max-width: 960px) and (min-aspect-ratio: 4/5) { .aksi .garis { display: none; } .kata p { font-size: .95rem; } }
+  /* Layar tegak yang pendek, termasuk tablet: nama satu baris supaya mejanya utuh. Lantai boleh terpotong, papan meja tidak. */
+  @media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 9/10) {
+    .kamar { height: max(min(100svh - var(--kepala) - var(--bilah) - 4.5rem, 166.6vw), 98vw); }
+    .adegan { bottom: calc(-1 * min(.5 * (var(--ah) - 100cqh), 19cqw)); }
+    .kata br { display: none; }
+    h1 { font-size: min(13.8cqw, 11cqh); white-space: nowrap; }
+  }
+  @media (min-aspect-ratio: 3/4) and (max-aspect-ratio: 9/10) { .aksi { display: none; } .kata p { max-width: none; font-size: clamp(.9rem, 2.2cqw, 1.4rem); } }
+  @media (max-width: 620px) {
+    .benda::before { inset: -6px; --p: 12px; }
+    li:nth-child(5) .benda::before { inset: -11px -6px; }
+    .benda::after { right: -2px; width: 8px; height: 8px; }
+    .aksi { display: none; }
+  }
+  @media (max-width: 620px) and (max-aspect-ratio: 9/10) { .kamar { height: max(min(100svh - var(--kepala) - var(--bilah) - 4.5rem, 166.6vw), 129vw); } }
+  @media (max-width: 960px) and (min-aspect-ratio: 6/5) { .aksi .garis { display: none; } .kata p { font-size: .95rem; } }
 
-  @media (max-height: 480px) and (min-aspect-ratio: 4/5) { h1 { font-size: min(8.4cqw, 17cqh); } .kata { height: 80cqh; } .kata p { margin-bottom: .7rem; line-height: 1.4; } }
+  @media (max-height: 480px) and (min-aspect-ratio: 6/5) { h1 { font-size: min(8.4cqw, 17cqh); } .kata { height: 80cqh; } .kata p { margin-bottom: .7rem; line-height: 1.4; } }
+  /* Layar depan HP flip: cukup nama dan kamarnya. */
+  @media (max-height: 480px) and (max-width: 480px) { .kata p { display: none; } h1 { margin: 0; } }
 
   /* Satu momen pembuka: nama tersusun, lalu penanda benda menyala satu per satu. */
   @media (prefers-reduced-motion: no-preference) {
@@ -170,7 +216,7 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
 
 <script>
   import { gantiMode, modeKini } from '../skrip/tema';
-    import { jalurJam } from '../skrip/angka';
+  import { jalurJam } from '../skrip/angka';
 
   const kamar = document.querySelector<HTMLElement>('[data-kamar]');
   const pilih = <T extends HTMLElement | SVGElement = HTMLElement>(s: string) => kamar!.querySelector<T>(s)!;
@@ -191,7 +237,7 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
     // Isi lembar: 0-26 = 9 arah mendatar x 3 arah tegak, 27 = berkedip, 28-30 = tangan terulur ke kucing,
     // 31 dan 36-41 = mengusap kepala kucing (menyambung kalau diulang), 32-35 = mengetik dan ekor bergoyang.
     const DEPAN = 13, KEDIP = 27, ULUR = [28, 29, 30], USAP = [31, 36, 37, 38, 39, 40, 41], KETIK = [32, 33, 34, 35, 34, 33, 32, 33, 34, 35, 34, 33];
-    const tenang = matchMedia('(prefers-reduced-motion: reduce)'), tegak = matchMedia('(max-aspect-ratio: 4/5)');
+    const tenang = matchMedia('(prefers-reduced-motion: reduce)'), tegak = matchMedia('(max-aspect-ratio: 9/10)'), jari = matchMedia('(hover: none), (pointer: coarse)');
     const pusat = JSON.parse(kamar.dataset.kepala!) as Record<'lebar' | 'tegak', [number, number]>;
     let kolom = 4, baris = 1, tujuKolom = 4, tujuBaris = 1, sibuk = false, putaran = 0, siap = false, terlihat = true;
 
@@ -213,7 +259,7 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
       if (kolom !== tujuKolom || baris !== tujuBaris) putaran = window.setTimeout(langkah, 40);
     };
     let diam = 0;
-    const lirik = (px: number, py: number) => {
+    const lirik = (px: number, py: number, lama = 5000) => {
       if (!siap || !terlihat) return;
       const k = adegan.getBoundingClientRect(), [pusatX, pusatY] = pusat[tegak.matches ? 'tegak' : 'lebar'];
       const batas = (n: number) => Math.max(-1, Math.min(1, n));
@@ -223,13 +269,15 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
       tujuBaris = Math.abs(y) < 0.4 ? 1 : y < 0 ? 0 : 2;
       if (!putaran && !sibuk && arah() !== tujuBaris * 9 + tujuKolom) langkah();
       clearTimeout(diam);
-      diam = window.setTimeout(() => { tujuKolom = 4; tujuBaris = 1; if (!putaran && !sibuk) langkah(); }, 5000);
+      diam = window.setTimeout(() => { tujuKolom = 4; tujuBaris = 1; if (!putaran && !sibuk) langkah(); }, lama);
     };
-    const ikut = (e: PointerEvent) => lirik(e.clientX, e.clientY);
+    const tengah = (b: Element) => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] as const; };
+    // Jari tidak punya posisi saat diangkat, jadi pandangan kembali ke depan lebih cepat daripada dengan kursor.
+    const ikut = (e: PointerEvent) => lirik(e.clientX, e.clientY, e.pointerType === 'mouse' ? 5000 : 1800);
     addEventListener('pointermove', ikut, { passive: true });
     addEventListener('pointerdown', ikut, { passive: true });
     // Pengguna keyboard: tokoh melihat benda yang sedang dipilih.
-    kamar.addEventListener('focusin', (e) => { const b = (e.target as HTMLElement).getBoundingClientRect(); lirik(b.left + b.width / 2, b.top + b.height / 2); });
+    kamar.addEventListener('focusin', (e) => { lirik(...tengah(e.target as HTMLElement)); });
     new IntersectionObserver(([e]) => { terlihat = e.isIntersecting; }).observe(kamar);
 
     const putar = (urutan: number[], jeda: number, usai: () => void) => {
@@ -244,17 +292,27 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
     };
     const selesai = () => { sibuk = false; langkah(); };
 
-    // Selagi menghadap depan: berkedip, dan sesekali mengetik.
+    // Selagi menghadap depan: berkedip, dan sesekali mengetik. Di layar sentuh ia juga melirik benda yang bisa diketuk.
+    const benda = [...kamar.querySelectorAll<HTMLElement>('.benda:not(.polos)')];
     let giliran = 0;
     setInterval(() => {
       if (!siap || !terlihat || sibuk || putaran || tenang.matches || document.hidden || arah() !== DEPAN) return;
-      if (++giliran % 3) putar([KEDIP], 120, selesai);
+      if (++giliran % 3 === 2 && jari.matches) lirik(...tengah(benda[Math.floor(Math.random() * benda.length)]), 1400);
+      else if (giliran % 3) putar([KEDIP], 120, selesai);
       else putar(KETIK, 130, selesai);
     }, 2600);
 
     // Mengelus: tangan terulur, mengusap tiga kali, lalu kembali ke laptop. Klik lagi saat diusap = usapan bertambah.
+    // Dengan jari, kucing juga bisa diusap langsung: tangan tokoh mengikuti jari dari telinga ke telinga.
     const balasan: string[] = JSON.parse(kucing.dataset.balasan ?? '[]');
-    let ke = 0, usapan = 0;
+    const MAJU = [31, 36, 37, 38, 39];
+    let ke = 0, usapan = 0, tangan = 0, tujuTangan = 0, diusapJari = false, hapusBalon = 0;
+    const bicara = (teks: string, siapa: HTMLElement) => {
+      clearTimeout(hapusBalon);
+      balon.style.cssText = siapa.style.cssText;
+      balon.classList.toggle('sosok', siapa !== kucing);
+      balon.textContent = teks;
+    };
     const kembali = () => {
       adegan.classList.remove('senang');
       balon.textContent = '';
@@ -264,16 +322,85 @@ const nama = (id: string) => project.find((p) => p.id === id)!.nama;
       });
     };
     const usap = () => {
-      if (usapan-- > 0) putar(USAP, 85, usap);
+      if (diusapJari || tangan) {
+        tangan += Math.sign((diusapJari ? tujuTangan : 0) - tangan);
+        tampil(MAJU[tangan]);
+        putaran = window.setTimeout(usap, 45);
+      } else if (usapan-- > 0) putar(USAP, 85, usap);
       else kembali();
     };
-    kucing.addEventListener('click', () => {
-      balon.textContent = balasan[ke++ % balasan.length];
+    const elus = (kali: number) => {
+      bicara(balasan[ke++ % balasan.length], kucing);
       if (adegan.classList.contains('senang')) { usapan = Math.min(usapan + 2, 6); return; }
       adegan.classList.add('senang');
-      usapan = 3;
+      usapan = kali;
       if (tenang.matches || !siap) putar([31], 1800, () => { adegan.classList.remove('senang'); balon.textContent = ''; selesai(); });
       else putar(ULUR, 85, usap);
+    };
+    let awalX: number | null = null, habisGeser = false;
+    kucing.addEventListener('pointerdown', (e) => {
+      habisGeser = false;
+      if (e.pointerType !== 'mouse') awalX = e.clientX;
+    });
+    kucing.addEventListener('pointermove', (e) => {
+      if (awalX === null || !siap || tenang.matches) return;
+      if (!diusapJari) {
+        if (Math.abs(e.clientX - awalX) < 6) return;
+        kucing.setPointerCapture(e.pointerId);
+        habisGeser = true;
+        const mulai = !adegan.classList.contains('senang');
+        elus(0);
+        usapan = 0;
+        diusapJari = true;
+        if (!mulai) { clearTimeout(putaran); usap(); }
+      }
+      const r = kucing.getBoundingClientRect(), pinggir = r.width * 0.4;
+      tujuTangan = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left + pinggir) / (r.width + 2 * pinggir))) * (MAJU.length - 1));
+    });
+    const lepas = () => { awalX = null; diusapJari = false; };
+    kucing.addEventListener('pointerup', lepas);
+    kucing.addEventListener('pointercancel', lepas);
+    kucing.addEventListener('contextmenu', (e) => { if (e instanceof PointerEvent && e.pointerType !== 'mouse') e.preventDefault(); });
+    kucing.addEventListener('click', (e) => {
+      if (habisGeser && e.detail) { habisGeser = false; return; }
+      elus(3);
+    });
+
+    // Menyapa tokohnya: ia menatap balik, mengangguk, lalu berkedip.
+    const sapa = pilih<HTMLButtonElement>('[data-sapa]');
+    const salam: string[] = JSON.parse(sapa.dataset.balasan ?? '[]');
+    let keSalam = 0;
+    sapa.addEventListener('click', () => {
+      if (adegan.classList.contains('senang')) return;
+      bicara(salam[keSalam++ % salam.length], sapa);
+      hapusBalon = window.setTimeout(() => { balon.textContent = ''; }, 1900);
+      kolom = tujuKolom = 4; baris = tujuBaris = 1;
+      if (siap && !tenang.matches) putar([DEPAN, 22, 22, DEPAN, 4, DEPAN, KEDIP, DEPAN], 95, selesai);
+    });
+
+    // Ketukan jari: riak di titik ketuk, nama bendanya muncul sebentar, baru halamannya berpindah.
+    const riak = pilih('[data-ketuk]');
+    let jenis = 'mouse', terusan = false;
+    adegan.addEventListener('pointerdown', (e) => { jenis = e.pointerType; });
+    adegan.addEventListener('click', (e) => {
+      if (jenis === 'mouse' || terusan || !e.detail) return;
+      const k = adegan.getBoundingClientRect();
+      riak.style.left = `${e.clientX - k.left}px`;
+      riak.style.top = `${e.clientY - k.top}px`;
+      if (!tenang.matches) riak.animate([{ visibility: 'visible', scale: 0.3 }, { visibility: 'visible', scale: 1.3 }], { duration: 280, easing: 'steps(5)' });
+      const b = (e.target as Element).closest<HTMLAnchorElement>('a.benda');
+      if (!b) return;
+      e.preventDefault();
+      kamar.querySelector('.dipilih')?.classList.remove('dipilih');
+      b.classList.add('dipilih');
+      lirik(...tengah(b), 1800);
+      setTimeout(() => {
+        if (!b.classList.contains('dipilih')) return;
+        b.classList.remove('dipilih');
+        terusan = true;
+        b.click();
+        terusan = false;
+      }, 550);
     });
 
     // Lembar gerak diunduh setelah halaman selesai dimuat, dan sekali lagi saat mode atau bentuk layar berganti.

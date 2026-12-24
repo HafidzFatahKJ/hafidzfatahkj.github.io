@@ -10,6 +10,8 @@ Astro dan TypeScript, tanpa framework antarmuka.
 
 Kamar di halaman pembuka dipotret dari model 3D, jadi HP pengunjung hanya memuat gambar. Ada empat potret di `src/assets/kamar/`: layar lebar dan tegak, siang dan malam. Gerak tokoh dan kucing memakai lembar 42 gambar yang baru diunduh setelah halaman selesai dimuat. Benda di kamar adalah tautan HTML biasa, sehingga tetap bisa dibuka lewat keyboard dan tanpa JavaScript.
 
+Tata letak kamar punya tiga bentuk: tegak (HP dan tablet tegak), hampir persegi (HP lipat terbuka), dan lebar. Di layar sentuh, ketukan menampilkan nama benda sebentar sebelum membuka projectnya, dan kucing bisa diusap langsung dengan jari.
+
 ## Menjalankan
 
 ```sh

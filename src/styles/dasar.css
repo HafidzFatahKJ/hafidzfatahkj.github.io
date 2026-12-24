@@ -11,8 +11,10 @@
 
   --huruf-judul: 'Pixelify Sans', system-ui, sans-serif;
   --lebar: 1200px;
-  --tepi: clamp(1.15rem, 4vw, 2.5rem);
-  --tepi-lebar: clamp(1.15rem, 4vw, 4.5rem);
+  /* Poni kamera di HP yang dimiringkan ikut dihitung. */
+  --poni: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --tepi: max(clamp(1.15rem, 4vw, 2.5rem), var(--poni));
+  --tepi-lebar: max(clamp(1.15rem, 4vw, 4.5rem), var(--poni));
   --kepala: 58px;
   --bilah: 0px;
   --s: 6px;

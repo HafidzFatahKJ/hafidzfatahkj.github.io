@@ -17,6 +17,7 @@ export const letak = {
   layarJam: { lebar: [1254, 351, 1360, 397], tegak: [901, 1193, 1056, 1261] },
   // bukan tombol, hanya acuan arah lirikan
   kepala: { lebar: [1051, 474, 1062, 484], tegak: [592, 1334, 608, 1350] },
+  sosok: { lebar: [967, 405, 1148, 551], tegak: [469, 1232, 731, 1449] },
 } satisfies Record<string, Letak>;
 
 export function gaya(nama: keyof typeof letak) {
